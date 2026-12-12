@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game of Life</title>
+<style>
+  body { margin: 0; font-family: system-ui, sans-serif; background: #111418; color: #e6e6e6;
+         display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px; }
+  h1 { margin: 0; font-size: 20px; font-weight: 600; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; }
+  button, select { background: #232830; color: inherit; border: 1px solid #3a414c; border-radius: 6px;
+                   padding: 6px 12px; font: inherit; cursor: pointer; }
+  button:hover { background: #2d333d; }
+  canvas { border: 1px solid #3a414c; border-radius: 6px; cursor: crosshair; max-width: 100%; }
+  .stats { font-variant-numeric: tabular-nums; color: #9aa3ad; font-size: 14px; }
+</style>
+</head>
+<body>
+<h1>Conway's Game of Life</h1>
+<div class="controls">
+  <button id="play">Play</button>
+  <button id="step">Step</button>
+  <button id="random">Random</button>
+  <button id="clear">Clear</button>
+  <select id="pattern">
+    <option value="">Place a pattern…</option>
+    <option value="glider">Glider</option>
+    <option value="lwss">Lightweight spaceship</option>
+    <option value="pulsar">Pulsar</option>
+    <option value="gun">Gosper glider gun</option>
+    <option value="rpent">R-pentomino</option>
+  </select>
+  <label>Speed <input id="speed" type="range" min="1" max="60" value="15"></label>
+</div>
+<canvas id="board"></canvas>
+<div class="stats">Generation <span id="gen">0</span> · Population <span id="pop">0</span> · Click or drag to draw</div>
+
+<script>
+const COLS = 120, ROWS = 70, SIZE = 8;
+const canvas = document.getElementById("board");
+const ctx = canvas.getContext("2d");
+canvas.width = COLS * SIZE;
+canvas.height = ROWS * SIZE;
+
+// age[i] = 0 for a dead cell, otherwise how many generations the cell has survived (drives its colour)
+let age = new Uint16Array(COLS * ROWS);
+let generation = 0, running = false, lastTick = 0;
+
+// Patterns as rows of text: "O" is a live cell
+const PATTERNS = {
+  glider: [".O.", "..O", "OOO"],
+  lwss: [".O..O", "O....", "O...O", "OOOO."],
+  rpent: [".OO", "OO.", ".O."],
+  pulsar: ["..OOO...OOO..", ".............", "O....O.O....O", "O....O.O....O", "O....O.O....O",
+           "..OOO...OOO..", ".............", "..OOO...OOO..", "O....O.O....O", "O....O.O....O",
+           "O....O.O....O", ".............", "..OOO...OOO.."],
+  gun: ["........................O...........", "......................O.O...........",
+        "............OO......OO............OO", "...........O...O....OO............OO",
+        "OO........O.....O...OO..............", "OO........O...O.OO....O.O...........",
+        "..........O.....O.......O...........", "...........O...O....................",
+        "............OO......................"],
+};
+
+function step() {
+  const next = new Uint16Array(COLS * ROWS);
+  for (let y = 0; y < ROWS; y++) {
+    for (let x = 0; x < COLS; x++) {
+      let n = 0;
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++)
+          if ((dx || dy) && age[((y + dy + ROWS) % ROWS) * COLS + (x + dx + COLS) % COLS]) n++;  // edges wrap
+      const i = y * COLS + x;
+      if (age[i] ? n === 2 || n === 3 : n === 3) next[i] = Math.min(age[i] + 1, 1000);
+    }
+  }
+  age = next;
+  generation++;
+}
+
+function draw() {
+  ctx.fillStyle = "#0b0d10";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  let population = 0;
+  for (let i = 0; i < age.length; i++) {
+    if (!age[i]) continue;
+    population++;
+    // newborns are bright cyan, long-lived cells cool towards deep violet
+    const hue = 180 + Math.min(age[i], 60) * 1.5;
+    ctx.fillStyle = `hsl(${hue} 80% ${age[i] === 1 ? 70 : 55}%)`;
+    ctx.fillRect((i % COLS) * SIZE, Math.floor(i / COLS) * SIZE, SIZE - 1, SIZE - 1);
+  }
+  document.getElementById("gen").textContent = generation;
+  document.getElementById("pop").textContent = population;
+}
+
+function loop(time) {
+  const interval = 1000 / document.getElementById("speed").value;
+  if (running && time - lastTick >= interval) {
+    step();
+    draw();
+    lastTick = time;
+  }
+  requestAnimationFrame(loop);
+}
+
+function cellAt(event) {
+  const rect = canvas.getBoundingClientRect();
+  const x = Math.floor((event.clientX - rect.left) / rect.width * COLS);
+  const y = Math.floor((event.clientY - rect.top) / rect.height * ROWS);
+  return [Math.max(0, Math.min(COLS - 1, x)), Math.max(0, Math.min(ROWS - 1, y))];
+}
+
+function placePattern(name, cx, cy) {
+  const rows = PATTERNS[name];
+  const ox = cx - Math.floor(rows[0].length / 2), oy = cy - Math.floor(rows.length / 2);
+  rows.forEach((row, dy) => [...row].forEach((ch, dx) => {
+    if (ch === "O") age[((oy + dy + ROWS) % ROWS) * COLS + (ox + dx + COLS) % COLS] = 1;
+  }));
+}
+
+// Drawing: the first cell clicked decides whether this drag paints or erases
+let painting = null, lastCell = null;
+
+// Fill every cell on the line between two points, so fast drags leave no gaps
+function paintLine([x0, y0], [x1, y1]) {
+  const steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1);
+  for (let s = 0; s <= steps; s++) {
+    const x = Math.round(x0 + (x1 - x0) * s / steps), y = Math.round(y0 + (y1 - y0) * s / steps);
+    age[y * COLS + x] = painting;
+  }
+}
+canvas.addEventListener("pointerdown", e => {
+  const [x, y] = cellAt(e);
+  const pattern = document.getElementById("pattern");
+  if (pattern.value) {
+    placePattern(pattern.value, x, y);
+    pattern.value = "";
+  } else {
+    painting = age[y * COLS + x] ? 0 : 1;
+    age[y * COLS + x] = painting;
+    lastCell = [x, y];
+    canvas.setPointerCapture(e.pointerId);
+  }
+  draw();
+});
+canvas.addEventListener("pointermove", e => {
+  if (painting === null) return;
+  const cell = cellAt(e);
+  paintLine(lastCell, cell);
+  lastCell = cell;
+  draw();
+});
+canvas.addEventListener("pointerup", () => { painting = null; });
+
+const playButton = document.getElementById("play");
+function setRunning(value) {
+  running = value;
+  playButton.textContent = running ? "Pause" : "Play";
+}
+playButton.onclick = () => setRunning(!running);
+document.getElementById("step").onclick = () => { setRunning(false); step(); draw(); };
+document.getElementById("clear").onclick = () => { setRunning(false); age.fill(0); generation = 0; draw(); };
+document.getElementById("random").onclick = () => {
+  for (let i = 0; i < age.length; i++) age[i] = Math.random() < 0.25 ? 1 : 0;
+  generation = 0;
+  draw();
+};
+document.addEventListener("keydown", e => {
+  if (e.code === "Space" && e.target.tagName !== "SELECT") { e.preventDefault(); setRunning(!running); }
+});
+
+placePattern("gun", 25, 12);
+draw();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
