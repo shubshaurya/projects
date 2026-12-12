@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WatchTogether India</title>
+<meta name="claude:search" content="A movie and TV night picker for couples and small groups. Tinder-style swiping where each person swipes left or right on random movies and series with synopsis, IMDb and Rotten Tomatoes scores, and matches appear when both like a title. Also genre and mood likes, streaming services (Netflix, Prime Video, Disney+, HBO Max, Hulu, Apple TV), watch-history import, shortlist vote and movie night history. Dark streaming-style interface.">
+<style>
+:root{--bg:#0b0c10;--panel:#14161d;--panel2:#1b1e28;--line:#262a37;--tx:#eceef4;--mu:#8b91a5;--red:#e50914;--acc:#ff4d5a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 500px at 20% -10%,#241018 0,transparent 60%),var(--bg);color:var(--tx);font:15px/1.45 system-ui,Segoe UI,Roboto,sans-serif;padding-bottom:76px}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#0b0c10ee;backdrop-filter:blur(8px);z-index:5;gap:8px}
+.logo{font-weight:800;font-size:20px;letter-spacing:-.5px}.logo b{color:var(--red)}
+.tag{font-size:10.5px;color:var(--mu);border:1px solid var(--line);padding:3px 8px;border-radius:99px}
+main{max-width:980px;margin:0 auto;padding:16px 14px 30px}
+h2{font-size:19px;margin:18px 0 6px}h3{margin:0 0 8px;font-size:16px}.sub{color:var(--mu);margin:0 0 12px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.sp{flex:1}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#111;flex:none}
+input[type=text],textarea,select{background:var(--panel2);border:1px solid var(--line);color:var(--tx);font:inherit;border-radius:8px;padding:8px 10px;max-width:100%}
+textarea{width:100%;min-height:70px;font-size:12px}
+.lbl{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mu);margin:12px 0 6px}
+.chip{display:inline-block;border:1px solid var(--line);background:var(--panel2);color:var(--mu);padding:5px 11px;border-radius:99px;margin:0 4px 5px 0;font-size:13px;cursor:pointer;user-select:none}
+.chip.on{background:#fff;color:#111;border-color:#fff;font-weight:600}
+.hint{font-size:11.5px;color:var(--mu)}
+.tile{width:96px;height:136px;border-radius:10px;padding:8px;display:flex;flex-direction:column;justify-content:flex-end;font-weight:800;font-size:13px;line-height:1.1;flex:none;box-shadow:inset 0 -60px 50px -20px #000a;text-shadow:0 1px 4px #000;overflow:hidden}
+.tile small{font-weight:500;opacity:.85;font-size:10px;margin-top:3px}
+button{font:inherit;cursor:pointer;color:var(--tx)}
+.b{background:var(--panel2);border:1px solid var(--line);padding:8px 12px;border-radius:8px;font-size:13px}.b:hover{border-color:#666}
+.b.love{background:#12351f;border-color:#1f6b3a}.b.nope{background:#3d1117;border-color:#8b1c28}.b.on{outline:2px solid #fff}
+.prim{background:var(--red);border:0;color:#fff;padding:10px 18px;border-radius:8px;font-weight:700}.prim:hover{background:#f6212d}
+.sl{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:13px}.sl span{width:92px}.sl em{width:58px;font-style:normal;color:var(--mu);font-size:12px;text-align:right}
+input[type=range]{accent-color:var(--red);flex:1;min-width:0}
+.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
+.rc{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;gap:12px;position:relative}
+.rank{position:absolute;top:-9px;left:-9px;background:var(--red);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px}
+.rb{flex:1;min-width:0}.rb h4{margin:0;font-size:16px}.meta{color:var(--mu);font-size:12px;margin:2px 0 6px}
+.bar{display:flex;align-items:center;gap:8px;font-size:12px;margin:3px 0}.bar span.n{width:54px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar i{flex:1;height:7px;background:#242836;border-radius:9px;overflow:hidden}.bar i u{display:block;height:100%;border-radius:9px}
+.bar em{width:34px;text-align:right;font-style:normal;font-weight:700}
+.grp{font-size:12px;margin:6px 0;color:var(--mu)}.grp b{color:var(--tx);font-size:15px}
+.why{font-size:12.5px;background:var(--panel2);border-left:3px solid var(--red);padding:7px 10px;border-radius:0 8px 8px 0;margin-top:8px;color:#c9cde0}
+.svc{display:inline-block;font-size:10.5px;padding:2px 7px;border-radius:5px;margin:2px 3px 0 0;border:1px solid var(--line);color:var(--mu)}.svc.sh{background:#fff;color:#111;border-color:#fff;font-weight:700}
+.trial{display:inline-block;font-size:11.5px;color:#9ec5ff;margin:4px 8px 0 0}
+.plan{background:linear-gradient(160deg,#2a1218,#14161d);border:1px solid #4a2029;border-radius:14px;padding:16px;margin-bottom:12px}
+.empty{color:var(--mu);padding:26px;text-align:center;border:1px dashed var(--line);border-radius:14px;grid-column:1/-1}
+.warn{background:#2a2110;border:1px solid #6b5518;color:#ffd98a;border-radius:10px;padding:9px 12px;font-size:13px;margin-bottom:12px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#0b0c10f2;border-top:1px solid var(--line);z-index:9}
+nav button{flex:1;background:none;border:0;padding:12px 2px;font-size:12.5px;color:var(--mu)}nav button.on{color:#fff;font-weight:700;box-shadow:inset 0 2px 0 var(--red)}
+.obcard{display:flex;flex-direction:column;align-items:center;gap:10px;touch-action:pan-y;user-select:none}
+.obcard .tile{width:200px;height:280px;font-size:22px;padding:14px}
+.prog{height:6px;background:#242836;border-radius:9px;overflow:hidden;margin-bottom:12px}.prog u{display:block;height:100%;background:var(--red)}
+.vr{display:flex;align-items:center;gap:6px;margin:4px 0;font-size:13px;flex-wrap:wrap}.vr span.n{width:64px}
+.star{font-size:22px;background:none;border:0;color:#555;padding:0 2px}.star.on{color:#ffd166}
+.win{text-align:center;padding:20px;border:1px solid #6b5518;border-radius:14px;background:linear-gradient(160deg,#2a2110,#14161d)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;font-size:11px;text-align:center}.cal div{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:8px 0;color:var(--mu)}.cal div.hot{border-color:var(--red);color:#fff}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#fff;color:#111;padding:9px 16px;border-radius:99px;font-size:13px;z-index:30;display:none;max-width:90%}
+#conf{position:fixed;inset:0;pointer-events:none;z-index:40}
+canvas{max-width:100%}
+footer{color:var(--mu);font-size:11.5px;text-align:center;padding:10px 16px 20px}
+.dnc{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.dnchip{background:#222;color:#ddd;border:1px solid #444;border-radius:999px;padding:8px 12px;font-size:14px;cursor:pointer;min-height:36px}.dnchip.on{background:#e50914;border-color:#e50914;color:#fff}.dng{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:12px}.dnp{background:#181818;border:1px solid #2a2a2a;border-radius:10px;padding:10px;text-align:center}.dnt{font-weight:800;font-size:17px;margin:8px 0 4px}.dnr{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}.dnr a{text-decoration:none;font-size:12px;padding:6px 8px}
+.dnp .tile{margin:0 auto}
+/* ratings + synopsis */
+.syn{font-size:12.5px;color:#c9cde0;margin:6px 0;line-height:1.4}
+.rbdg{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}
+.bdg{font-size:11.5px;font-weight:800;padding:2px 7px;border-radius:5px;white-space:nowrap}
+.bdg.imdb{background:#f5c518;color:#000}.bdg.rt{background:#fa320a;color:#fff}.bdg.rt.na{background:#2c2f3a;color:#9aa0b4;font-weight:600}
+.dnp .rbdg{justify-content:center}
+label{font-size:13px}
+/* swipe */
+.swwrap{position:relative;max-width:380px;margin:10px auto 0;height:min(520px,60vh);min-height:400px}
+.swc{position:absolute;inset:0;border-radius:18px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:16px;box-shadow:0 12px 30px #000a;touch-action:none;user-select:none;cursor:grab;will-change:transform}
+.swc .shade{position:absolute;inset:0;background:linear-gradient(180deg,transparent 0,#0007 30%,#000d 60%,#000f 100%)}
+.swc .in{position:relative}
+.swc h3{font-size:27px;margin:2px 0 4px;line-height:1.08;text-shadow:0 2px 8px #000}
+.swc .syn{color:#eceef4;font-size:13.5px}
+.swc.back{transform:scale(.94) translateY(14px);filter:brightness(.55);pointer-events:none}
+.swc .bigt{position:absolute;top:18px;left:16px;right:16px;font-size:44px;font-weight:900;line-height:.95;opacity:.18;letter-spacing:-1px}
+.stamp{position:absolute;top:24px;font-size:30px;font-weight:900;padding:4px 12px;border:4px solid;border-radius:10px;opacity:0;z-index:2;letter-spacing:2px;background:#0006}
+.stamp.l{left:18px;color:#3ddc84;border-color:#3ddc84;transform:rotate(-14deg)}
+.stamp.n{right:18px;color:#ff4d5a;border-color:#ff4d5a;transform:rotate(14deg)}
+.stamp.s{left:50%;top:38%;transform:translateX(-50%);color:#9ec5ff;border-color:#9ec5ff}
+.swl a{color:#9ec5ff;font-size:12.5px;margin-right:12px;text-decoration:none}
+.swb{display:flex;justify-content:center;align-items:center;gap:16px;margin:16px 0 6px}
+.swb button{width:64px;height:64px;border-radius:50%;font-size:26px;border:2px solid var(--line);background:var(--panel);display:grid;place-items:center}
+.swb .x{color:#ff4d5a;border-color:#8b1c28}.swb .h{color:#3ddc84;border-color:#1f6b3a}
+.swb .s{color:#9ec5ff;width:50px;height:50px;font-size:17px}.swb .u{width:44px;height:44px;font-size:18px;color:var(--mu)}
+.match{position:fixed;inset:0;background:#0b0c10fa;z-index:35;display:grid;place-items:center;text-align:center;padding:20px;overflow:auto}
+.match .box{max-width:420px}
+.match h2{font-size:40px;color:#3ddc84;margin:0 0 4px}
+.match .tile{width:170px;height:240px;font-size:19px;margin:12px auto}
+.mlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.mlist .card{margin:0;display:flex;flex-direction:column;gap:4px}
+.mlist .tile{width:100%;height:110px}
+.imp ol{margin:6px 0 8px;padding-left:18px;font-size:12.5px;color:#c9cde0}.imp li{margin:3px 0}
+.imp a{color:#9ec5ff}
+/* learning labels, help, onboarding */
+.pill{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:middle;letter-spacing:.02em;text-transform:none;white-space:nowrap}
+.pill.learn{background:#12351f;color:#7ee2a8;border:1px solid #1f6b3a}
+.pill.only{background:#23262f;color:#9aa0b4;border:1px solid #333847}
+.hbtn{background:var(--panel2);border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:700;white-space:nowrap}
+details.qh{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:0 0 12px;font-size:13px;color:#c9cde0}
+details.qh summary{cursor:pointer;color:#9ec5ff;font-weight:600}details.qh p,details.qh li{margin:6px 0}details.qh ul,details.qh ol{padding-left:18px;margin:6px 0}
+.help{position:fixed;inset:0;background:var(--bg);z-index:36;overflow:auto;padding:16px 16px 90px}.help .in{max-width:760px;margin:0 auto}
+.help h2{margin-top:22px}.help ol,.help ul{padding-left:20px;color:#c9cde0;font-size:14px}.help li{margin:5px 0}
+.help table{width:100%;border-collapse:collapse;font-size:13px}.help td,.help th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}.help th{color:var(--mu);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em}
+.welcome{background:linear-gradient(160deg,#2a1218,#14161d);border:1px solid #4a2029;border-radius:14px;padding:16px;margin-bottom:14px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:10px}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:left;font-size:13px;color:#c9cde0}.step b{display:block;margin-bottom:4px;color:var(--tx);font-size:14px}.step.done{border-color:#1f6b3a}.step.done b::after{content:"  \2713";color:#3ddc84}
+.q{display:flex;gap:3px;margin:8px 0 2px}.q i{width:24px;height:6px;border-radius:3px;background:#2c2f3a}.q i.on{background:#3ddc84}
+.pc .sp{flex:1 1 230px;min-width:0}
+nav button .ic{display:block;font-size:18px;line-height:1.15}
+</style></head><body>
+<header><div class="logo">Watch<b>Together</b></div><div class="row" style="gap:8px;flex-wrap:nowrap"><span class="tag" id="sync">Availability is approximate</span><button class="hbtn" data-a="help">? Help</button></div></header>
+<main id="app"></main>
+<footer>WatchTogether. Titles are real; service availability is approximate for your region and may change. IMDb and Rotten Tomatoes scores are approximate snapshots, not live data. No images used; tiles are generated gradients. Trial links are placeholders.</footer>
+<nav id="nav"><button data-a="go" data-x="group"><span class="ic">&#128101;</span>People</button><button data-a="go" data-x="swipe"><span class="ic">&#128293;</span>Swipe</button><button data-a="go" data-x="tonight"><span class="ic">&#127871;</span>Tonight</button><button data-a="go" data-x="vote"><span class="ic">&#128499;&#65039;</span>Vote</button><button data-a="go" data-x="hist"><span class="ic">&#11088;</span>History</button><button data-a="go" data-x="plus"><span class="ic">&#10024;</span>Plus</button></nav>
+<div id="toast"></div><canvas id="conf"></canvas>
+<script>
+// EDITION: the only line that differs between copies of this app
+const EDITION={region:'IN',names:['Me','Partner']};
+const SV={N:'Netflix',P:'Prime Video',D:'Disney+',M:'HBO Max',H:'Hulu',A:'Apple TV',J:'JioHotstar'};
+const REG={US:['N','P','D','M','H','A'],IN:['N','P','J','A']};
+const region=()=>(S&&S.f&&S.f.reg)||EDITION.region;
+const RS=()=>REG[region()]||REG.US;
+// India: Disney+, HBO and most Hulu originals stream on JioHotstar (approximate mapping)
+const ts=t=>{if(region()!='IN')return t.s;const o=[];t.s.forEach(k=>{const m='DMH'.includes(k)?'J':k;if(!o.includes(m))o.push(m)});return o};
+const LEARN=w=>`<span class="pill learn" title="This changes what WatchTogether recommends">&#10024; Trains your picks${w?' &middot; '+w:''}</span>`;
+const ONLY=(w)=>`<span class="pill only" title="Only narrows what you see right now. It does not change what the app learns about you.">${w||'Filter only, not learning'}</span>`;
+const AFF={N:'https://example.com/placeholder-affiliate/netflix',P:'https://example.com/placeholder-affiliate/prime',D:'https://example.com/placeholder-affiliate/disney',M:'https://example.com/placeholder-affiliate/max',H:'https://example.com/placeholder-affiliate/hulu',A:'https://example.com/placeholder-affiliate/apple',J:'https://example.com/placeholder-affiliate/jiohotstar'};
+const GEN=['Action','Comedy','Drama','Sci-Fi','Thriller','Horror','Romance','Animation','Crime','Fantasy','Documentary','Mystery'];
+const MOODS=['cozy','thrilling','funny','mind-bending'];
+const MG={cozy:['cozy','feel-good','family','whimsical','uplifting'],thrilling:['intense','suspenseful','scary','dark','gritty','disturbing'],funny:['funny','witty','raunchy'],'mind-bending':['mind-bending','cerebral']};
+const LANGS={en:'English',hi:'Hindi',ta:'Tamil',te:'Telugu',kn:'Kannada',ko:'Korean',ja:'Japanese',es:'Spanish',fr:'French',de:'German'};
+const INDIAN=['hi','ta','te','kn'];
+const COL=['#ff6b6b','#4dd0e1','#ffd166','#a29bfe','#55efc4','#fd79a8'];
+// title|year|type|genres|moods|runtime(min; per ep for shows)|services|lang(default en)
+// IDs are positional: only ever APPEND new titles, never reorder (saved ratings/swipes refer to positions).
+const RAW=`Inception|2010|Movie|Sci-Fi,Action,Thriller|mind-bending,intense|148|N,P
+The Matrix|1999|Movie|Sci-Fi,Action|mind-bending,epic|136|M
+Interstellar|2014|Movie|Sci-Fi,Drama|epic,tearjerker|169|P,H
+The Dark Knight|2008|Movie|Action,Crime,Thriller|dark,intense|152|M,N
+Parasite|2019|Movie|Thriller,Drama,Comedy|dark,witty|132|H
+Pulp Fiction|1994|Movie|Crime,Drama,Comedy|gritty,witty|154|N
+The Godfather|1972|Movie|Crime,Drama|epic,gritty|175|P
+Forrest Gump|1994|Movie|Drama,Romance,Comedy|uplifting,tearjerker|142|P,N
+Toy Story|1995|Movie|Animation,Comedy,Fantasy|family,feel-good|81|D
+Finding Nemo|2003|Movie|Animation,Comedy|family,feel-good|100|D
+Spirited Away|2001|Movie|Animation,Fantasy|whimsical,epic|125|M,N
+Coco|2017|Movie|Animation,Fantasy,Comedy|family,tearjerker|105|D
+Up|2009|Movie|Animation,Comedy,Drama|tearjerker,uplifting|96|D
+The Lion King|1994|Movie|Animation,Drama|family,epic|88|D
+Frozen|2013|Movie|Animation,Fantasy,Romance|family,feel-good|102|D
+Shrek|2001|Movie|Animation,Comedy,Fantasy|funny,family|90|P,N
+Get Out|2017|Movie|Horror,Thriller,Mystery|suspenseful,dark|104|P
+A Quiet Place|2018|Movie|Horror,Thriller,Sci-Fi|suspenseful,intense|90|P,N
+The Conjuring|2013|Movie|Horror,Mystery|scary,dark|112|M,N
+Hereditary|2018|Movie|Horror,Drama|dark,disturbing|127|P
+Knives Out|2019|Movie|Mystery,Comedy,Crime|witty,cerebral|130|P,N
+Gone Girl|2014|Movie|Mystery,Thriller,Drama|dark,suspenseful|149|N,P
+Se7en|1995|Movie|Crime,Mystery,Thriller|dark,gritty|127|N,M
+The Silence of the Lambs|1991|Movie|Thriller,Crime,Horror|suspenseful,dark|118|M,P
+Mad Max: Fury Road|2015|Movie|Action,Sci-Fi|intense,epic|120|M,N
+John Wick|2014|Movie|Action,Crime,Thriller|intense,gritty|101|P,N
+Die Hard|1988|Movie|Action,Thriller|intense,funny|132|D,H
+Top Gun: Maverick|2022|Movie|Action,Drama|epic,uplifting|130|P
+Avengers: Endgame|2019|Movie|Action,Sci-Fi,Fantasy|epic,tearjerker|181|D
+Black Panther|2018|Movie|Action,Sci-Fi,Drama|epic,uplifting|134|D
+Guardians of the Galaxy|2014|Movie|Action,Sci-Fi,Comedy|funny,feel-good|121|D
+Star Wars: A New Hope|1977|Movie|Sci-Fi,Fantasy,Action|epic,adventurous|121|D
+The Lord of the Rings: Fellowship|2001|Movie|Fantasy,Action|epic,adventurous|178|M,P
+Harry Potter: Sorcerer's Stone|2001|Movie|Fantasy,Mystery|whimsical,family|152|M,P
+Dune|2021|Movie|Sci-Fi,Action,Drama|epic,cerebral|155|M
+Blade Runner 2049|2017|Movie|Sci-Fi,Mystery,Drama|cerebral,dark|164|N,P
+Arrival|2016|Movie|Sci-Fi,Drama,Mystery|cerebral,tearjerker|116|P,N
+Ex Machina|2014|Movie|Sci-Fi,Thriller,Drama|cerebral,suspenseful|108|N
+Everything Everywhere All at Once|2022|Movie|Sci-Fi,Comedy,Action|mind-bending,tearjerker|139|P
+The Grand Budapest Hotel|2014|Movie|Comedy,Crime,Drama|whimsical,witty|99|H,D
+Superbad|2007|Movie|Comedy|funny,raunchy|113|N,P
+Bridesmaids|2011|Movie|Comedy,Romance|funny,feel-good|125|P,N
+The Hangover|2009|Movie|Comedy|funny,raunchy|100|M
+Anchorman|2004|Movie|Comedy|funny,witty|94|P
+Mean Girls|2004|Movie|Comedy,Romance|funny,feel-good|97|P,N
+The Notebook|2004|Movie|Romance,Drama|tearjerker,cozy|123|N,P
+Pride & Prejudice|2005|Movie|Romance,Drama|cozy,tearjerker|129|P
+La La Land|2016|Movie|Romance,Drama,Comedy|uplifting,tearjerker|128|N,P
+Crazy Rich Asians|2018|Movie|Romance,Comedy|feel-good,funny|120|M
+When Harry Met Sally|1989|Movie|Romance,Comedy|cozy,witty|96|P
+Titanic|1997|Movie|Romance,Drama|epic,tearjerker|195|P
+The Shawshank Redemption|1994|Movie|Drama,Crime|uplifting,gritty|142|N,P
+Whiplash|2014|Movie|Drama|intense,gritty|107|P
+Oppenheimer|2023|Movie|Drama,Documentary|cerebral,intense|180|P
+Free Solo|2018|Movie|Documentary,Action|intense,uplifting|100|D,H
+My Octopus Teacher|2020|Movie|Documentary|uplifting,cozy|85|N
+The Social Dilemma|2020|Movie|Documentary,Drama|cerebral,dark|94|N
+Planet Earth II|2016|Show|Documentary|cozy,epic|60|N,P
+Stranger Things|2016|Show|Sci-Fi,Horror,Mystery|suspenseful,adventurous|50|N
+Breaking Bad|2008|Show|Crime,Drama,Thriller|gritty,intense|47|N
+Better Call Saul|2015|Show|Crime,Drama|gritty,witty|46|N
+The Office (US)|2005|Show|Comedy|funny,cozy|22|P
+Parks and Recreation|2009|Show|Comedy|funny,feel-good|22|P,N
+Brooklyn Nine-Nine|2013|Show|Comedy,Crime|funny,feel-good|22|P,N
+Ted Lasso|2020|Show|Comedy,Drama|uplifting,feel-good|30|A
+Severance|2022|Show|Sci-Fi,Mystery,Thriller|mind-bending,dark|50|A
+Succession|2018|Show|Drama,Comedy|witty,dark|60|M
+Game of Thrones|2011|Show|Fantasy,Drama,Action|epic,dark|57|M
+House of the Dragon|2022|Show|Fantasy,Drama,Action|epic,dark|60|M
+The Last of Us|2023|Show|Drama,Horror,Sci-Fi|tearjerker,intense|55|M
+The Mandalorian|2019|Show|Sci-Fi,Action,Fantasy|adventurous,epic|40|D
+Andor|2022|Show|Sci-Fi,Drama,Thriller|cerebral,gritty|45|D
+Loki|2021|Show|Sci-Fi,Fantasy,Action|funny,mind-bending|50|D
+The Bear|2022|Show|Drama,Comedy|intense,gritty|35|H,D
+Only Murders in the Building|2021|Show|Mystery,Comedy,Crime|witty,cozy|35|H,D
+The Handmaid's Tale|2017|Show|Drama,Sci-Fi,Thriller|dark,intense|55|H
+Bridgerton|2020|Show|Romance,Drama|cozy,witty|60|N
+The Crown|2016|Show|Drama|epic,cerebral|58|N
+Squid Game|2021|Show|Thriller,Drama,Action|dark,intense|55|N
+Wednesday|2022|Show|Mystery,Comedy,Fantasy|witty,dark|50|N
+The Witcher|2019|Show|Fantasy,Action|epic,gritty|60|N
+Black Mirror|2011|Show|Sci-Fi,Thriller,Drama|dark,mind-bending|60|N
+Fleabag|2016|Show|Comedy,Drama|witty,dark|27|P
+The Boys|2019|Show|Action,Comedy,Sci-Fi|gritty,funny|60|P
+Reacher|2022|Show|Action,Crime,Mystery|gritty,intense|50|P
+Fargo|2014|Show|Crime,Drama,Comedy|dark,witty|55|H
+Avatar: The Last Airbender|2005|Show|Animation,Fantasy,Action|adventurous,family|23|N,P
+Rick and Morty|2013|Show|Animation,Sci-Fi,Comedy|funny,mind-bending|22|H,M
+Bluey|2018|Show|Animation,Comedy|family,cozy|8|D
+The Simpsons|1989|Show|Animation,Comedy|funny,family|22|D,H
+True Detective|2014|Show|Crime,Mystery,Drama|dark,gritty|60|M
+Chernobyl|2019|Show|Drama,Thriller|dark,intense|65|M`;
+const RAW2=`3 Idiots|2009|Movie|Comedy,Drama|funny,uplifting|170|N,P|hi
+Dangal|2016|Movie|Drama,Action|uplifting,epic|161|N|hi
+Lagaan|2001|Movie|Drama,Romance|epic,uplifting|224|N|hi
+Dilwale Dulhania Le Jayenge|1995|Movie|Romance,Drama|cozy,feel-good|189|P|hi
+Zindagi Na Milegi Dobara|2011|Movie|Comedy,Drama,Romance|feel-good,funny|155|N|hi
+Queen|2013|Movie|Comedy,Drama|feel-good,uplifting|146|P|hi
+PK|2014|Movie|Comedy,Drama,Sci-Fi|funny,cerebral|153|N|hi
+Andhadhun|2018|Movie|Thriller,Crime,Comedy|suspenseful,witty|139|N,P|hi
+Gully Boy|2019|Movie|Drama,Romance|gritty,uplifting|153|P|hi
+Taare Zameen Par|2007|Movie|Drama|tearjerker,uplifting|165|P|hi
+Swades|2004|Movie|Drama|uplifting,tearjerker|180|P|hi
+Barfi!|2012|Movie|Romance,Comedy,Drama|cozy,tearjerker|151|N|hi
+Gangs of Wasseypur|2012|Movie|Crime,Action,Drama|gritty,epic|160|P|hi
+Drishyam|2015|Movie|Thriller,Crime,Mystery|suspenseful,cerebral|163|P|hi
+Kahaani|2012|Movie|Thriller,Mystery|suspenseful,dark|122|P|hi
+Chhichhore|2019|Movie|Comedy,Drama|funny,uplifting|143|D|hi
+Bajrangi Bhaijaan|2015|Movie|Drama,Comedy|tearjerker,feel-good|163|N|hi
+Jab We Met|2007|Movie|Romance,Comedy|cozy,funny|138|P|hi
+RRR|2022|Movie|Action,Drama|epic,intense|187|N|te
+Baahubali: The Beginning|2015|Movie|Action,Fantasy,Drama|epic,adventurous|159|N,P|te
+Vikram|2022|Movie|Action,Thriller,Crime|intense,gritty|175|D|ta
+Soorarai Pottru|2020|Movie|Drama|uplifting,intense|153|P|ta
+Kantara|2022|Movie|Action,Thriller,Fantasy|intense,dark|148|P|kn
+KGF: Chapter 1|2018|Movie|Action,Crime,Drama|intense,gritty|156|P|kn
+Sacred Games|2018|Show|Crime,Thriller,Drama|dark,gritty|50|N|hi
+Mirzapur|2018|Show|Crime,Action,Thriller|gritty,intense|50|P|hi
+The Family Man|2019|Show|Action,Thriller,Comedy|witty,intense|45|P|hi
+Panchayat|2020|Show|Comedy,Drama|cozy,feel-good|30|P|hi
+Delhi Crime|2019|Show|Crime,Drama,Thriller|dark,gritty|45|N|hi
+Kota Factory|2019|Show|Drama,Comedy|cozy,uplifting|40|N|hi
+Made in Heaven|2019|Show|Drama,Romance|witty,dark|50|P|hi
+Paatal Lok|2020|Show|Crime,Thriller,Drama|dark,gritty|45|P|hi
+Money Heist|2017|Show|Crime,Thriller,Action|intense,suspenseful|50|N|es
+Dark|2017|Show|Sci-Fi,Mystery,Thriller|mind-bending,dark|55|N|de
+Narcos|2015|Show|Crime,Drama,Thriller|gritty,intense|50|N
+Crash Landing on You|2019|Show|Romance,Comedy,Drama|cozy,tearjerker|70|N|ko
+Train to Busan|2016|Movie|Horror,Action,Thriller|intense,scary|118|P|ko
+Oldboy|2003|Movie|Thriller,Mystery,Action|dark,disturbing|120|P|ko
+Your Name|2016|Movie|Animation,Romance,Fantasy|tearjerker,whimsical|106|P|ja
+Princess Mononoke|1997|Movie|Animation,Fantasy,Action|epic,whimsical|134|M|ja
+My Neighbor Totoro|1988|Movie|Animation,Fantasy|cozy,family|86|M|ja
+Attack on Titan|2013|Show|Animation,Action,Fantasy|intense,dark|24|N,H|ja
+Death Note|2006|Show|Animation,Mystery,Thriller|cerebral,dark|23|N|ja
+Pan's Labyrinth|2006|Movie|Fantasy,Drama,Horror|dark,whimsical|118|M|es
+Amelie|2001|Movie|Romance,Comedy|whimsical,cozy|122|P|fr
+The Intouchables|2011|Movie|Comedy,Drama|feel-good,uplifting|112|N|fr
+Lupin|2021|Show|Crime,Mystery,Action|witty,suspenseful|45|N|fr
+The Princess Bride|1987|Movie|Fantasy,Comedy,Romance|whimsical,funny|98|D,H
+Back to the Future|1985|Movie|Sci-Fi,Comedy,Action|adventurous,funny|116|P
+Jurassic Park|1993|Movie|Sci-Fi,Action|adventurous,epic|127|P,N
+Goodfellas|1990|Movie|Crime,Drama|gritty,witty|145|M
+The Prestige|2006|Movie|Mystery,Drama,Thriller|mind-bending,cerebral|130|P
+Shutter Island|2010|Movie|Mystery,Thriller|mind-bending,dark|138|P
+The Truman Show|1998|Movie|Comedy,Drama,Sci-Fi|cerebral,uplifting|103|P
+Paddington 2|2017|Movie|Comedy,Fantasy|cozy,feel-good|103|M
+Soul|2020|Movie|Animation,Comedy,Fantasy|uplifting,cerebral|100|D
+Inside Out|2015|Movie|Animation,Comedy,Drama|tearjerker,feel-good|95|D
+Spider-Man: Into the Spider-Verse|2018|Movie|Animation,Action,Sci-Fi|funny,epic|117|N,P
+Ratatouille|2007|Movie|Animation,Comedy|cozy,feel-good|111|D
+Schitt's Creek|2015|Show|Comedy|cozy,funny|22|N,P
+Friends|1994|Show|Comedy,Romance|cozy,funny|22|M
+Seinfeld|1989|Show|Comedy|funny,witty|22|N
+Peaky Blinders|2013|Show|Crime,Drama|gritty,dark|58|N
+Sherlock|2010|Show|Mystery,Crime,Drama|cerebral,witty|88|P
+Mindhunter|2017|Show|Crime,Thriller,Drama|dark,cerebral|55|N
+Ozark|2017|Show|Crime,Drama,Thriller|dark,gritty|60|N
+The Good Place|2016|Show|Comedy,Fantasy|funny,mind-bending|22|N
+Abbott Elementary|2021|Show|Comedy|funny,feel-good|22|H
+Shogun|2024|Show|Drama,Action|epic,intense|60|H
+Arcane|2021|Show|Animation,Fantasy,Action|epic,dark|42|N
+Westworld|2016|Show|Sci-Fi,Drama,Mystery|mind-bending,dark|60|M`;
+const RAW3=`Slow Horses|2022|Show|Thriller,Drama,Comedy|witty,gritty|45|A
+Shrinking|2023|Show|Comedy,Drama|feel-good,witty|32|A
+Silo|2023|Show|Sci-Fi,Mystery,Drama|mind-bending,suspenseful|50|A
+For All Mankind|2019|Show|Sci-Fi,Drama|epic,cerebral|60|A
+Pachinko|2022|Show|Drama|epic,tearjerker|60|A|ko
+Bad Sisters|2022|Show|Comedy,Crime,Mystery|dark,witty|50|A
+The Morning Show|2019|Show|Drama|intense,cerebral|60|A
+CODA|2021|Movie|Drama,Comedy|uplifting,tearjerker|111|A
+Killers of the Flower Moon|2023|Movie|Crime,Drama|epic,dark|206|A
+Wolfs|2024|Movie|Action,Comedy,Crime|funny,witty|108|A
+The White Lotus|2021|Show|Comedy,Drama,Mystery|witty,dark|60|M
+Hacks|2021|Show|Comedy,Drama|witty,funny|30|M
+The Penguin|2024|Show|Crime,Drama|gritty,dark|60|M
+Barry|2018|Show|Comedy,Crime,Drama|dark,witty|30|M
+Mare of Easttown|2021|Show|Crime,Mystery,Drama|dark,suspenseful|60|M
+The Pitt|2025|Show|Drama|intense,uplifting|50|M
+Dune: Part Two|2024|Movie|Sci-Fi,Action,Drama|epic,intense|166|M
+Barbie|2023|Movie|Comedy,Fantasy|funny,whimsical|114|M
+Wonka|2023|Movie|Fantasy,Comedy|whimsical,feel-good|116|M
+The Batman|2022|Movie|Action,Crime,Mystery|dark,gritty|176|M
+Normal People|2020|Show|Romance,Drama|tearjerker,cozy|30|H
+Reservation Dogs|2021|Show|Comedy,Drama|witty,uplifting|30|H
+The Great|2020|Show|Comedy,Drama|witty,raunchy|50|H
+Dopesick|2021|Show|Drama|dark,intense|60|H
+Palm Springs|2020|Movie|Comedy,Romance,Sci-Fi|funny,mind-bending|90|H
+Prey|2022|Movie|Action,Thriller,Sci-Fi|intense,suspenseful|100|H
+Nomadland|2020|Movie|Drama|cerebral,tearjerker|108|H
+Poor Things|2023|Movie|Comedy,Fantasy,Romance|whimsical,disturbing|141|H
+Futurama|1999|Show|Animation,Comedy,Sci-Fi|funny,witty|22|H
+Glass Onion|2022|Movie|Mystery,Comedy,Crime|witty,funny|139|N
+Don't Look Up|2021|Movie|Comedy,Sci-Fi|funny,dark|138|N
+The Adam Project|2022|Movie|Sci-Fi,Action,Comedy|adventurous,feel-good|106|N
+Red Notice|2021|Movie|Action,Comedy|funny,adventurous|118|N
+The Gray Man|2022|Movie|Action,Thriller|intense|122|N
+Murder Mystery|2019|Movie|Comedy,Mystery|funny|97|N
+Emily in Paris|2020|Show|Comedy,Romance|cozy,feel-good|30|N
+Free Guy|2021|Movie|Action,Comedy,Sci-Fi|funny,feel-good|115|D
+Jungle Cruise|2021|Movie|Action,Fantasy,Comedy|adventurous,family|127|D
+Laapataa Ladies|2023|Movie|Comedy,Drama|funny,uplifting|124|N|hi
+Jawan|2023|Movie|Action,Thriller|intense,epic|169|N|hi
+Animal|2023|Movie|Action,Crime,Drama|gritty,disturbing|201|N|hi
+Pathaan|2023|Movie|Action,Thriller|intense,adventurous|146|P|hi`;
+// title|IMDb (approx)|Rotten Tomatoes Tomatometer % (approx, '-' = no reliable score)|one-line synopsis
+const META=`Inception|8.8|87|A thief who steals secrets from dreams is hired to plant an idea in someone's mind instead.
+The Matrix|8.7|83|A hacker learns the world is a simulation and joins a rebellion against the machines running it.
+Interstellar|8.7|73|Astronauts travel through a wormhole to find humanity a new home while time slips away on Earth.
+The Dark Knight|9.0|94|Batman faces the Joker, a criminal who wants to prove anyone can be pushed into chaos.
+Parasite|8.5|99|A poor family cons its way into working for a rich household, until a hidden secret surfaces.
+Pulp Fiction|8.9|92|Hitmen, a boxer and a gangster's wife collide in interlocking Los Angeles crime stories.
+The Godfather|9.2|97|The aging head of a mafia family hands power to his reluctant youngest son.
+Forrest Gump|8.8|71|A kind, simple man drifts through decades of American history while loving one woman.
+Toy Story|8.3|100|A cowboy doll feels threatened when a flashy new space-ranger toy becomes the favorite.
+Finding Nemo|8.2|99|An anxious clownfish crosses the ocean to rescue his son from a dentist's aquarium.
+Spirited Away|8.6|96|A girl trapped in a spirit world works at a bathhouse for gods to save her parents.
+Coco|8.4|97|A boy who dreams of music crosses into the Land of the Dead to uncover his family's past.
+Up|8.3|98|A grieving widower ties balloons to his house and flies to South America, with a stowaway scout.
+The Lion King|8.5|92|A lion cub flees after his father's death and must return to reclaim his kingdom.
+Frozen|7.4|90|A princess treks into the mountains to find her sister, whose ice powers froze the kingdom.
+Shrek|7.9|88|A grumpy ogre agrees to rescue a princess to get his swamp back, and falls for her.
+Get Out|7.8|98|A Black man's weekend visit to his white girlfriend's parents turns increasingly sinister.
+A Quiet Place|7.5|96|A family survives in silence on a farm hunted by creatures that track sound.
+The Conjuring|7.5|86|Paranormal investigators help a family terrorized by a dark presence in their farmhouse.
+Hereditary|7.3|90|After the grandmother dies, a family uncovers terrifying secrets about their ancestry.
+Knives Out|7.9|97|A detective investigates the death of a rich crime novelist with a family full of suspects.
+Gone Girl|8.1|88|When his wife vanishes on their anniversary, a husband becomes the prime suspect.
+Se7en|8.6|83|Two detectives hunt a serial killer who stages murders around the seven deadly sins.
+The Silence of the Lambs|8.6|95|An FBI trainee seeks help from imprisoned cannibal Hannibal Lecter to catch a killer.
+Mad Max: Fury Road|8.1|97|In a desert wasteland, a rebel driver and a drifter flee a warlord in a two-hour chase.
+John Wick|7.4|86|A retired hitman returns to the underworld for revenge after thugs kill his dog.
+Die Hard|8.2|94|An off-duty cop fights terrorists who seize a Los Angeles skyscraper on Christmas Eve.
+Top Gun: Maverick|8.2|96|Maverick returns to train young pilots for a near-impossible mission, including his late friend's son.
+Avengers: Endgame|8.4|94|The surviving Avengers attempt one last plan to undo Thanos's destruction.
+Black Panther|7.3|96|T'Challa becomes king of Wakanda and faces a rival with a claim to the throne.
+Guardians of the Galaxy|8.0|92|A band of misfit outlaws team up to stop a fanatic from destroying the galaxy.
+Star Wars: A New Hope|8.6|93|A farm boy joins a rebel princess, a smuggler and a Jedi to destroy the Death Star.
+The Lord of the Rings: Fellowship|8.9|91|A hobbit sets out with eight companions to destroy a ring of terrible power.
+Harry Potter: Sorcerer's Stone|7.7|81|An orphan learns he is a wizard and begins his first year at Hogwarts.
+Dune|8.0|83|A noble heir is thrust into a deadly war for control of a desert planet and its spice.
+Blade Runner 2049|8.0|88|A replicant hunter uncovers a secret that could upend what's left of society.
+Arrival|7.9|94|A linguist races to communicate with aliens before global tensions turn to war.
+Ex Machina|7.7|92|A programmer is invited to test whether a humanoid AI is truly conscious.
+Everything Everywhere All at Once|7.8|93|A laundromat owner must channel her alternate-universe selves to save the multiverse.
+The Grand Budapest Hotel|8.1|92|A legendary concierge and his lobby boy get caught up in the theft of a priceless painting.
+Superbad|7.6|88|Two high-school best friends try to score alcohol for a party before graduation splits them up.
+Bridesmaids|6.8|90|A broke maid of honor's life spirals as she competes with her best friend's new rich friend.
+The Hangover|7.7|79|Three friends wake up in Vegas with no memory of the night and the groom missing.
+Anchorman|7.1|66|A 1970s San Diego news anchor's ego is threatened when a talented woman joins the team.
+Mean Girls|7.1|84|A homeschooled teen navigates high-school cliques and infiltrates the queen bees.
+The Notebook|7.8|54|An elderly man reads a story of a 1940s summer romance to a woman with dementia.
+Pride & Prejudice|7.8|87|Sharp-witted Elizabeth Bennet clashes with the proud, wealthy Mr. Darcy.
+La La Land|8.0|91|A jazz pianist and an aspiring actress fall in love while chasing dreams in Los Angeles.
+Crazy Rich Asians|6.9|91|A New Yorker discovers her boyfriend's family is among the richest in Singapore.
+When Harry Met Sally|7.7|91|Over 12 years, two friends keep debating whether men and women can just be friends.
+Titanic|7.9|88|A young aristocrat and a poor artist fall in love aboard the doomed ocean liner.
+The Shawshank Redemption|9.3|89|A banker wrongly jailed for murder finds hope and friendship over two decades in prison.
+Whiplash|8.5|94|A young jazz drummer is pushed to breaking point by an abusive instructor.
+Oppenheimer|8.3|93|The story of J. Robert Oppenheimer and the race to build the atomic bomb.
+Free Solo|8.1|97|Alex Honnold attempts to climb El Capitan with no ropes.
+My Octopus Teacher|8.1|100|A filmmaker forms an unlikely bond with an octopus in a South African kelp forest.
+The Social Dilemma|7.6|85|Tech insiders explain how social media is designed to manipulate users.
+Planet Earth II|9.5|100|David Attenborough's landmark wildlife series across islands, jungles, deserts and cities.
+Stranger Things|8.6|91|In a 1980s town, kids uncover secret experiments and a terrifying parallel dimension.
+Breaking Bad|9.5|96|A dying chemistry teacher turns to cooking meth to provide for his family.
+Better Call Saul|9.0|98|The story of how small-time lawyer Jimmy McGill becomes Saul Goodman.
+The Office (US)|9.0|81|A mockumentary about the daily lives of office workers at a paper company.
+Parks and Recreation|8.6|93|An upbeat bureaucrat and her quirky coworkers try to improve their small Indiana town.
+Brooklyn Nine-Nine|8.4|95|A talented but immature detective clashes with his new by-the-book captain.
+Ted Lasso|8.8|90|An American football coach with no soccer experience is hired to manage an English club.
+Severance|8.7|97|Office workers have their work memories surgically separated from their personal lives.
+Succession|8.9|96|The children of a media mogul fight for control of the family empire.
+Game of Thrones|9.2|89|Noble families battle for the Iron Throne while an ancient threat rises in the north.
+House of the Dragon|8.3|86|A Targaryen succession dispute erupts into civil war, 200 years before Game of Thrones.
+The Last of Us|8.6|95|A smuggler escorts a teenage girl across a post-apocalyptic America.
+The Mandalorian|8.6|90|A lone bounty hunter protects a mysterious child in the outer reaches of the galaxy.
+Andor|8.5|97|A thief is drawn into the early days of the rebellion against the Empire.
+Loki|8.2|87|The god of mischief is recruited by an agency that polices the timeline.
+The Bear|8.5|93|A fine-dining chef returns home to run his late brother's chaotic Chicago sandwich shop.
+Only Murders in the Building|8.1|99|Three true-crime-obsessed neighbors start a podcast to solve a murder in their building.
+The Handmaid's Tale|8.4|82|In a totalitarian America, a woman is forced into servitude to bear children.
+Bridgerton|7.3|82|The eight Bridgerton siblings look for love in Regency-era London high society.
+The Crown|8.6|81|The reign of Queen Elizabeth II from the 1940s to the early 2000s.
+Squid Game|8.0|83|Hundreds of debt-ridden people compete in deadly children's games for a huge cash prize.
+Wednesday|8.0|72|Wednesday Addams solves a murder mystery at a school for outcasts.
+The Witcher|8.0|68|A monster hunter's fate becomes tied to a sorceress and a lost princess.
+Black Mirror|8.7|83|Standalone stories about technology's darker side.
+Fleabag|8.7|100|A sharp, grieving young woman in London navigates family, sex and guilt, breaking the fourth wall.
+The Boys|8.7|93|Vigilantes take on corrupt superheroes who abuse their powers.
+Reacher|8.0|94|A former military cop drifts into a small town and uncovers a conspiracy.
+Fargo|8.9|94|Anthology of crime stories in the snowy Midwest, each with ordinary people in over their heads.
+Avatar: The Last Airbender|9.3|100|A young monk who can control all four elements must end a hundred-year war.
+Rick and Morty|9.1|94|A reckless scientist drags his grandson on wild adventures across dimensions.
+Bluey|9.3|-|A Blue Heeler puppy turns everyday family life into imaginative games.
+The Simpsons|8.7|85|The misadventures of a working-class family in Springfield.
+True Detective|8.9|82|Anthology of detectives working dark cases; season one follows two cops over 17 years in Louisiana.
+Chernobyl|9.3|95|A dramatization of the 1986 nuclear disaster and the cleanup that followed.
+3 Idiots|8.4|100|Two friends search for a long-lost college buddy who challenged India's rote-learning system.
+Dangal|8.3|88|A former wrestler trains his daughters to become world-class wrestlers.
+Lagaan|8.1|95|Villagers in British India stake everything on a cricket match against their rulers.
+Dilwale Dulhania Le Jayenge|8.0|-|Two young Indians fall in love on a European trip, but her father has arranged her marriage.
+Zindagi Na Milegi Dobara|8.2|-|Three friends on a bachelor road trip in Spain each face a fear.
+Queen|8.1|-|Jilted before her wedding, a sheltered woman goes on her honeymoon alone.
+PK|8.1|-|An alien stranded in India questions religious dogma with innocent curiosity.
+Andhadhun|8.2|-|A pianist pretending to be blind witnesses a murder and gets tangled in it.
+Gully Boy|7.9|-|A young man from Mumbai's slums finds his voice as a street rapper.
+Taare Zameen Par|8.3|-|An art teacher realizes a struggling boy at boarding school has dyslexia.
+Swades|8.2|-|A NASA scientist returns to his Indian village and decides to change it.
+Barfi!|8.1|-|A charming deaf and mute man's relationships with two very different women.
+Gangs of Wasseypur|8.2|-|A decades-long blood feud between crime families in the coal mines of Dhanbad.
+Drishyam|8.2|-|A man goes to extraordinary lengths to protect his family after a crime.
+Kahaani|8.1|-|A pregnant woman searches Kolkata for her missing husband.
+Chhichhore|8.3|-|A father tells his son about his college days to help him cope with failure.
+Bajrangi Bhaijaan|8.1|-|A devout man tries to take a lost mute Pakistani girl back home across the border.
+Jab We Met|7.9|-|A depressed businessman's life changes after meeting a talkative girl on a train.
+RRR|7.8|95|Two revolutionaries in 1920s India form an unlikely friendship while fighting the British.
+Baahubali: The Beginning|8.0|-|A young man discovers his royal heritage and a kingdom ruled by a tyrant.
+Vikram|8.3|-|A special agent investigates a series of masked murders linked to a drug syndicate.
+Soorarai Pottru|8.7|-|A man from a poor village sets out to build a low-cost airline.
+Kantara|8.2|-|A clash between a forest officer and villagers awakens ancient spiritual forces.
+KGF: Chapter 1|8.2|-|A ruthless street fighter rises to take over the Kolar Gold Fields.
+Sacred Games|8.5|-|A Mumbai cop gets a call from a gangster warning him to save the city in 25 days.
+Mirzapur|8.4|-|Power struggle among the crime families of a lawless town in Uttar Pradesh.
+The Family Man|8.7|-|A middle-class man secretly works as an intelligence officer while balancing family life.
+Panchayat|9.0|-|An engineering graduate takes a job as secretary of a remote village office.
+Delhi Crime|8.5|-|Delhi police hunt the perpetrators of the 2012 gang-rape case.
+Kota Factory|9.0|-|Students in Kota prepare for IIT entrance exams under a mentor named Jeetu Bhaiya.
+Made in Heaven|8.3|-|Two Delhi wedding planners uncover secrets behind lavish weddings.
+Paatal Lok|8.2|-|A down-on-his-luck cop is assigned a high-profile assassination attempt case.
+Money Heist|8.2|-|A mastermind and a crew of robbers attempt the biggest heist in Spanish history.
+Dark|8.7|95|A child's disappearance exposes a time-travel conspiracy across generations in a German town.
+Narcos|8.8|89|The rise of Pablo Escobar and the DEA agents trying to bring down the drug cartels.
+Crash Landing on You|8.7|-|A South Korean heiress paraglides into North Korea and falls for an army officer.
+Train to Busan|7.6|94|Passengers fight to survive a zombie outbreak on a train to Busan.
+Oldboy|8.3|82|A man imprisoned for 15 years without explanation is released and seeks revenge.
+Your Name|8.4|98|Two teenagers mysteriously swap bodies and try to meet.
+Princess Mononoke|8.3|93|A cursed prince is drawn into a war between forest gods and humans.
+My Neighbor Totoro|8.1|94|Two sisters befriend forest spirits in rural Japan.
+Attack on Titan|9.1|-|Humanity lives behind walls to escape giant humanoid Titans.
+Death Note|8.9|-|A student finds a notebook that kills anyone whose name is written in it.
+Pan's Labyrinth|8.2|95|In 1944 Spain, a girl escapes into a dark fairy-tale world.
+Amelie|8.3|89|A shy Parisian waitress secretly orchestrates the lives of those around her.
+The Intouchables|8.5|75|A wealthy quadriplegic hires a young man from the projects as his caregiver.
+Lupin|7.5|98|A gentleman thief inspired by Arsène Lupin seeks revenge for his father.
+The Princess Bride|8.0|97|A farmhand-turned-pirate sets out to rescue his true love.
+Back to the Future|8.5|93|A teenager travels back to 1955 and must make sure his parents fall in love.
+Jurassic Park|8.2|91|A theme park of cloned dinosaurs goes catastrophically wrong.
+Goodfellas|8.7|94|The rise and fall of mob associate Henry Hill over three decades.
+The Prestige|8.5|76|Two rival magicians in Victorian London become obsessed with outdoing each other.
+Shutter Island|8.2|69|A US marshal investigates a disappearance at an island psychiatric hospital.
+The Truman Show|8.2|94|A man discovers his entire life is a reality TV show.
+Paddington 2|7.8|99|Paddington is wrongly jailed and must clear his name.
+Soul|8.0|95|A jazz musician's soul gets separated from his body just before his big break.
+Inside Out|8.1|98|The emotions inside a girl's mind struggle after her family moves.
+Spider-Man: Into the Spider-Verse|8.4|97|Teenager Miles Morales becomes Spider-Man and meets other Spider-People from other dimensions.
+Ratatouille|8.1|96|A rat with a passion for cooking teams up with a young kitchen worker in Paris.
+Schitt's Creek|8.5|91|A rich family loses everything and moves to a small town they once bought as a joke.
+Friends|8.9|78|Six friends navigate life and love in Manhattan.
+Seinfeld|8.9|-|A comedian and his neurotic friends obsess over the trivial details of everyday life.
+Peaky Blinders|8.7|93|A gangster family rises in post-WWI Birmingham.
+Sherlock|9.0|78|A modern-day Sherlock Holmes solves crimes in London with Dr. Watson.
+Mindhunter|8.6|97|FBI agents interview imprisoned serial killers to understand how they think.
+Ozark|8.5|82|A financial advisor moves his family to the Ozarks to launder money for a cartel.
+The Good Place|8.2|97|A selfish woman ends up in the afterlife's Good Place by mistake.
+Abbott Elementary|8.2|98|Teachers at an underfunded Philadelphia public school, filmed as a mockumentary.
+Shogun|8.6|99|An English sailor shipwrecked in 1600 Japan is drawn into a lord's struggle for power.
+Arcane|9.0|100|Two sisters end up on opposite sides of a war between a utopian city and its underground.
+Westworld|8.4|81|Robot hosts at a Wild West theme park begin to question their reality.
+Slow Horses|8.3|97|Disgraced MI5 agents exiled to a dead-end office keep stumbling into real cases.
+Shrinking|8.1|91|A grieving therapist starts telling his clients exactly what he thinks.
+Silo|8.1|89|The last 10,000 people live in a giant underground silo, and one engineer starts asking why.
+For All Mankind|8.0|93|An alternate history where the Soviets reached the Moon first and the space race never ended.
+Pachinko|8.3|97|Four generations of a Korean family who move to Japan, from the 1910s to the 1980s.
+Bad Sisters|7.9|96|Four sisters plot to kill their fifth sister's abusive husband.
+The Morning Show|8.2|-|Behind the scenes of a morning news show after its star anchor is fired.
+CODA|8.0|94|The only hearing member of a deaf family wants to pursue singing.
+Killers of the Flower Moon|7.6|93|Members of the Osage Nation are murdered for their oil wealth in 1920s Oklahoma.
+Wolfs|6.5|65|Two lone-wolf fixers are hired for the same job and forced to work together.
+The White Lotus|7.9|89|Guests and staff at a luxury resort over one week, with a death at the end.
+Hacks|8.2|98|A legendary Las Vegas comedian is paired with a young, entitled comedy writer.
+The Penguin|8.5|94|After The Batman, Oz Cobb fights to take over Gotham's criminal underworld.
+Barry|8.4|98|A hitman joins an acting class in Los Angeles and wants out of his old life.
+Mare of Easttown|8.4|95|A detective in a small Pennsylvania town investigates a murder while her own life falls apart.
+The Pitt|8.8|-|One 15-hour shift in a Pittsburgh emergency room, told in real time.
+Dune: Part Two|8.5|92|Paul Atreides joins the Fremen to take revenge on those who destroyed his family.
+Barbie|6.8|88|Barbie leaves Barbieland for the real world and has an identity crisis.
+Wonka|7.0|82|Young Willy Wonka tries to open a chocolate shop in a city run by a chocolate cartel.
+The Batman|7.8|85|In his second year, Batman follows a serial killer's riddles into Gotham's corruption.
+Normal People|8.4|91|Two students in Ireland drift together and apart through school and college.
+Reservation Dogs|8.1|99|Four Indigenous teens in rural Oklahoma scheme to get to California.
+The Great|8.1|-|A loose, satirical take on Catherine the Great's rise to power.
+Dopesick|8.6|-|How Purdue Pharma's OxyContin fueled America's opioid crisis.
+Palm Springs|7.4|94|Two wedding guests are stuck reliving the same day.
+Prey|7.2|94|In 1719, a Comanche warrior protects her tribe from an alien Predator.
+Nomadland|7.3|93|After losing everything in the recession, a woman lives on the road as a modern nomad.
+Poor Things|7.8|92|A young woman brought back to life by a scientist sets out to discover the world.
+Futurama|8.5|-|A delivery boy frozen in 1999 wakes up 1,000 years in the future.
+Glass Onion|7.1|92|Detective Benoit Blanc solves a murder on a tech billionaire's private Greek island.
+Don't Look Up|7.2|55|Two astronomers try to warn a distracted world about a comet headed for Earth.
+The Adam Project|6.7|68|A time-traveling pilot teams up with his 12-year-old self.
+Red Notice|6.3|37|An FBI profiler teams up with an art thief to catch a rival criminal.
+The Gray Man|6.5|46|A CIA operative uncovers agency secrets and is hunted by a psychopathic ex-colleague.
+Murder Mystery|6.0|44|A New York cop and his wife get caught up in a murder on a billionaire's yacht.
+Emily in Paris|6.9|-|A Chicago marketing exec moves to Paris for work and finds love and culture clashes.
+Free Guy|7.1|80|A bank teller discovers he's a background character in an open-world video game.
+Jungle Cruise|6.6|62|A riverboat captain takes a scientist through the Amazon in search of a magical tree.
+Laapataa Ladies|8.4|-|Two brides get swapped on a train, and one of them may not want to be found.
+Jawan|7.0|-|A man takes on corruption in India with a team of women.
+Animal|6.1|-|A son's obsessive love for his father turns him violent.
+Pathaan|5.8|-|An exiled Indian agent takes on a rogue mercenary group threatening India.`;
+const MI={};META.split('\n').forEach(l=>{const p=l.split('|');MI[p[0]]={i:+p[1],r:p[2]=='-'?null:+p[2],s:p[3]}});
+const CAT=(RAW+'\n'+RAW2+'\n'+RAW3).split('\n').filter(Boolean).map((l,i)=>{const p=l.split('|'),m=p[4].split(','),mi=MI[p[0]]||{i:0,r:null,s:''};return{id:i,t:p[0],y:p[1],type:p[2],g:p[3].split(','),m,mg:MOODS.filter(k=>m.some(x=>MG[k].includes(x))),rt:+p[5],s:p[6].split(','),l:p[7]||'en',imdb:mi.i,rtv:mi.r,syn:mi.s}});
+const tid=n=>CAT.findIndex(t=>t.t==n);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hue=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h};
+const grad=t=>{const h=hue(t.t);return `linear-gradient(155deg,hsl(${h},70%,45%),hsl(${(h+55)%360},65%,22%))`};
+const tileHTML=t=>`<div class="tile" style="background:${grad(t)}">${esc(t.t)}<small>${t.y} - ${t.type}${t.l!='en'?' - '+LANGS[t.l]:''}</small></div>`;
+const badges=t=>`<div class="rbdg"><span class="bdg imdb">IMDb ${t.imdb?t.imdb.toFixed(1):'?'}</span><span class="bdg rt${t.rtv==null?' na':''}">${t.rtv==null?'RT: no score':'&#127813; '+t.rtv+'%'}</span></div>`;
+const LNK=t=>{const q=encodeURIComponent(t.t+' '+t.y);return `<a href="https://www.imdb.com/find/?q=${q}" target="_blank" rel="noopener">IMDb &#8599;</a><a href="https://www.rottentomatoes.com/search?search=${encodeURIComponent(t.t)}" target="_blank" rel="noopener">Rotten Tomatoes &#8599;</a><a href="https://www.google.com/search?q=${encodeURIComponent(t.t+' '+t.y+' '+(t.type=='Show'?'series':'movie')+' reviews')}" target="_blank" rel="noopener">Google reviews &#8599;</a>`};
+const KEY='watchtogether_v2';
+function mk(id,name,svc,gs,rate){return{id,name,svc:svc.split(''),gs:gs||{},ms:{},rate:rate||{},seen:[],wl:[],demo:true}}
+function def(){const sv=REG[EDITION.region].join('');return{members:[mk(1,EDITION.names[0],sv,{},{}),mk(2,EDITION.names[1],sv,{},{})],hist:[],f:{rt:0,type:'',mood:'',lang:'',fair:60,req:1,n:8,imdb:0,rtm:0,rtn:1,mig1:1,reg:EDITION.region},short:[],votes:{},win:null,sw:{},nid:4,view:'group',ed:null}}
+// one-time upgrade of saved groups: add HBO Max / Hulu / Apple TV to everyone
+function migrate(){if(!S.f||S.f.mig1)return false;S.members.forEach(p=>{['M','H','A'].forEach(k=>{if(!p.svc.includes(k))p.svc.push(k)})});S.f.mig1=1;return true}
+function norm(){S.view=S.view||'group';S.sw=S.sw&&typeof S.sw=='object'?S.sw:{};S.members.forEach(p=>{if(!Array.isArray(p.wl))p.wl=[];if(!Array.isArray(p.seen))p.seen=[]});if(S.f.rtn===undefined)S.f.rtn=1;if(!S.f.reg)S.f.reg=EDITION.region}
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY));if(!S||!Array.isArray(S.members)||!S.members.length||!S.f)S=def()}catch(e){S=def()}
+norm();migrate();
+// ---------- live sync (shared group between devices, when hosted on claude.ai) ----------
+const SH=['members','hist','short','votes','win','nid','f','sw'];
+const shared=()=>{const o={};SH.forEach(k=>o[k]=S[k]);return JSON.stringify(o)};
+let DB=null,REF=null,READY=false,LAST=null,WT=null,DRAG=null;
+function pushSync(){if(!REF||!READY)return;const j=shared();if(j===LAST)return;clearTimeout(WT);WT=setTimeout(()=>{const j2=shared();if(j2===LAST)return;LAST=j2;REF.set({state:j2,at:Date.now()}).catch(()=>{})},600)}
+if(window.claude&&window.claude.use){window.claude.use('db').then(db=>{if(!db)return;DB=db;REF=db.doc('groups/home');
+ REF.onSnapshot(snap=>{if(snap.exists){const d=snap.data();if(d&&typeof d.state=='string'&&d.state!==LAST){try{const o=JSON.parse(d.state);if(o&&Array.isArray(o.members)&&o.members.length){SH.forEach(k=>{if(k in o)S[k]=o[k]});LAST=d.state;norm();migrate();READY=true;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+   const a=document.activeElement;if(!DRAG&&!$('match')&&!(a&&(a.tagName=='INPUT'||a.tagName=='TEXTAREA'||a.tagName=='SELECT')))render();else pushSync()}}catch(e){}}READY=true}
+  else if(!(snap.metadata&&snap.metadata.fromCache)){READY=true;pushSync()}
+  const b=document.getElementById('sync');if(b)b.textContent='Synced across your devices'},()=>{})}).catch(()=>{})}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}pushSync()}
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2800)}
+const mem=id=>S.members.find(p=>p.id==id);
+// ---------- sharing ----------
+function enc(p){const o={n:p.name,s:p.svc.join(''),g:p.gs,m:p.ms,r:p.rate,v:p.seen};return 'WT1.'+btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function dec(c){let b=c.slice(4).replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';return JSON.parse(decodeURIComponent(escape(atob(b))))}
+function link(p){return location.href.split('#')[0]+'#p='+enc(p)}
+function importText(txt){const codes=String(txt).match(/WT1\.[A-Za-z0-9_-]+/g)||[];let n=0,bad=0;
+ for(const c of codes){if(S.members.length>=6){toast('Max 6 people');break}
+  try{const o=dec(c);const p={id:S.nid++,name:String(o.n||'Guest').slice(0,12),svc:String(o.s||'').split('').filter(k=>SV[k]),gs:{},ms:{},rate:{},seen:[],wl:[]};
+   GEN.forEach(g=>{const v=+(o.g||{})[g];if(v)p.gs[g]=Math.max(-2,Math.min(2,v))});MOODS.forEach(m=>{const v=+(o.m||{})[m];if(v)p.ms[m]=Math.max(-2,Math.min(2,v))});
+   for(const k in (o.r||{})){const v=+o.r[k];if(CAT[k]&&isFinite(v))p.rate[k]=Math.max(-1,Math.min(1,v))}
+   (o.v||[]).forEach(k=>{if(CAT[k])p.seen.push(+k)});
+   if(n==0)S.members=S.members.filter(m=>!m.demo);
+   S.members.push(p);n++}catch(e){bad++}}
+ if(n){S.short=[];S.votes={};S.win=null}
+ save();return{n,bad,found:codes.length}}
+// ---------- watch-history import (Netflix CSV, or pasted titles) ----------
+const nrm=s=>String(s).toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/&/g,' and ').replace(/['’.!-]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const ALIAS={'the office':'The Office (US)','harry potter and the sorcerers stone':"Harry Potter: Sorcerer's Stone",'harry potter and the philosophers stone':"Harry Potter: Sorcerer's Stone",'the lord of the rings the fellowship of the ring':'The Lord of the Rings: Fellowship','star wars episode iv a new hope':'Star Wars: A New Hope','la casa de papel':'Money Heist','dune part one':'Dune','shogun':'Shogun','avatar the last airbender':'Avatar: The Last Airbender','kgf chapter 1':'KGF: Chapter 1','kgf':'KGF: Chapter 1','baahubali the beginning':'Baahubali: The Beginning','bahubali the beginning':'Baahubali: The Beginning','ddlj':'Dilwale Dulhania Le Jayenge','znmd':'Zindagi Na Milegi Dobara','lost ladies':'Laapataa Ladies','amélie':'Amelie'};
+const TIDX={};CAT.forEach(t=>{TIDX[nrm(t.t)]=t.id;const b=nrm(t.t.replace(/\s*\(.*?\)\s*/g,' '));if(!(b in TIDX))TIDX[b]=t.id});for(const k in ALIAS){const i=tid(ALIAS[k]);if(i>=0)TIDX[nrm(k)]=i}
+function matchLine(line){let s=String(line).trim();if(!s)return -1;
+ if(s[0]=='"'){s=s.slice(1);const k=s.indexOf('"');if(k>=0)s=s.slice(0,k)}else s=s.replace(/,\s*\d{1,4}[\/.-]\d{1,2}[\/.-]\d{1,4}.*$/,'');
+ if(/^title$/i.test(s.trim()))return -1;
+ const parts=s.split(':');for(let n=parts.length;n>=1;n--){const k=nrm(parts.slice(0,n).join(':'));if(k in TIDX)return TIDX[k]}return -1}
+let IMP=null;
+function importHist(){const p=mem(S.ed);if(!p)return;const txt=($('histtxt')||{}).value||'';const lines=txt.split(/\r?\n/).filter(x=>x.trim());
+ const hit=new Set();lines.forEach(l=>{const i=matchLine(l);if(i>=0)hit.add(i)});
+ let added=0;hit.forEach(i=>{if(!p.seen.includes(i)){p.seen.push(i);added++}});
+ IMP={pid:p.id,lines:lines.length,n:hit.size,added,names:[...hit].map(i=>CAT[i].t)};DECK=null;render();
+ toast(hit.size?`Found ${hit.size} catalog titles, ${added} newly marked as seen`:'No catalog titles found in that text')}
+// ---------- taste model ----------
+function vec(p){const v={},a=(k,w)=>v[k]=(v[k]||0)+w;
+ for(const g in p.gs)a(g,p.gs[g]*.7);for(const k in p.ms)a(k,p.ms[k]*.7);
+ for(const id in p.rate){const t=CAT[id];if(!t)continue;const r=p.rate[id];t.g.forEach(g=>a(g,r*.6));t.mg.forEach(m=>a(m,r*.5))}
+ p.seen.forEach(id=>{const t=CAT[id];if(t)t.g.forEach(g=>a(g,.2))});
+ (p.wl||[]).forEach(id=>{const t=CAT[id];if(t)t.g.forEach(g=>a(g,.3))});
+ const sw=(S.sw||{})[p.id]||{};for(const id in sw){const t=CAT[id];if(!t||!sw[id])continue;t.g.forEach(g=>a(g,sw[id]*.25));t.mg.forEach(m=>a(m,sw[id]*.2))}
+ return v}
+function scoreOf(p,v,t){const c=[];t.g.forEach(g=>c.push([g,v[g]||0]));t.mg.forEach(m=>c.push([m,.6*(v[m]||0)]));
+ let raw=c.reduce((a,x)=>a+x[1],0)/2.2;if(p.rate[t.id]!==undefined)raw+=p.rate[t.id]*1.2;const s=((S.sw||{})[p.id]||{})[t.id];if(s)raw+=s*.8;
+ return{pct:Math.round(100/(1+Math.exp(-raw*.9))),c}}
+const sharedSvc=()=>RS().filter(k=>S.members.every(p=>p.svc.includes(k)));
+function langOk(l,f){return f=='in'?INDIAN.includes(l):f=='other'?!['en',...INDIAN].includes(l):l==f}
+function ratingOk(t){const f=S.f;if(+f.imdb&&!(t.imdb>=+f.imdb))return false;if(+f.rtm){if(t.rtv==null)return f.rtn!==0;if(t.rtv<+f.rtm)return false}return true}
+function compute(){const f=S.f,w=f.fair/100,M=S.members,vs=M.map(vec),sh=sharedSvc(),out=[];
+ for(const t of CAT){
+  if(M.some(p=>t.g.some(g=>p.gs[g]<=-2)))continue;
+  if(M.some(p=>p.seen.includes(t.id)||p.rate[t.id]<=-1))continue;
+  if(f.rt&&t.rt>f.rt)continue;if(f.type&&t.type!=f.type)continue;if(f.mood&&!t.mg.includes(f.mood))continue;if(f.lang&&!langOk(t.l,f.lang))continue;
+  if(!ratingOk(t))continue;
+  const shs=ts(t).filter(k=>sh.includes(k));
+  if(f.req&&!shs.length)continue;if(!f.req&&!ts(t).some(k=>M.some(p=>p.svc.includes(k))))continue;
+  const sc=M.map((p,i)=>scoreOf(p,vs[i],t)),pc=sc.map(x=>x.pct),min=Math.min(...pc),avg=pc.reduce((a,b)=>a+b)/pc.length;
+  out.push({t,sc,pc,shs,g:Math.round(w*min+(1-w)*avg)})}
+ return out.sort((a,b)=>b.g-a.g)}
+function because(r){let best=null;S.members.forEach(p=>{for(const id in p.rate){if(p.rate[id]<.6)continue;const u=CAT[id];if(!u||u.id===r.t.id)continue;const n=u.g.filter(g=>r.t.g.includes(g)).length+(u.l===r.t.l?.5:0);if(n>=1&&(!best||n>best.n))best={n,p,u}}});return best}
+function why(r){const M=S.members,tot={};r.sc.forEach(s=>s.c.forEach(([k,v])=>tot[k]=(tot[k]||0)+v));
+ const top=Object.entries(tot).sort((a,b)=>b[1]-a[1]).filter(x=>x[1]>0).slice(0,2).map(x=>x[0]);
+ const hi=r.pc.indexOf(Math.max(...r.pc)),lo=r.pc.indexOf(Math.min(...r.pc));
+ let s=top.length?`Group overlap on <b>${top.map(esc).join('</b> and <b>')}</b>. `:'A neutral fit for the group. ';
+ s+=hi==lo?`Everyone is about equal (${r.pc[hi]}%). `:`${esc(M[hi].name)} is the biggest fan (${r.pc[hi]}%); ${esc(M[lo].name)} is the tightest at ${r.pc[lo]}%. `;
+ const b=because(r);if(b)s+=`Because <b>${esc(b.p.name)}</b> loved <b>${esc(b.u.t)}</b>. `;
+ return s+(r.shs.length?`Everyone can stream it on ${r.shs.map(k=>SV[k]).join('/')} (approx.).`:'Only on some accounts (approx.).')}
+let last=[],dnEx=[];
+// ---------- rating filters (shared by Swipe and Tonight) ----------
+function ratingFilters(full){const f=S.f,o=(arr,cur)=>arr.map(([v,l])=>`<option value="${v}" ${String(cur)==String(v)?'selected':''}>${l}</option>`).join('');
+ return `<div class="row" style="margin-top:10px">
+ <label>IMDb <select data-f="imdb">${o([[0,'Any'],[6.5,'6.5+'],[7,'7+'],[7.5,'7.5+'],[8,'8+']],+f.imdb||0)}</select></label>
+ <label>Rotten Tomatoes <select data-f="rtm">${o([[0,'Any'],[60,'60%+ (Fresh)'],[75,'75%+'],[90,'90%+']],+f.rtm||0)}</select></label>
+ <label><input type="checkbox" data-f="rtn" ${f.rtn!==0?'checked':''}> Keep titles with no RT score</label>
+ ${full?`<label>Type <select data-f="type">${o([['','Movies + series'],['Movie','Movies'],['Show','Series']],f.type||'')}</select></label>
+ <label>Language <select data-f="lang">${o([['','Any'],['en','English'],['hi','Hindi'],['in','Indian (all)'],['ko','Korean'],['ja','Japanese'],['other','Other international']],f.lang||'')}</select></label>
+ <label><input type="checkbox" data-f="req" ${f.req?'checked':''}> Only on services we both have</label>`:''}</div>
+ <div class="hint" style="margin-top:6px">Scores are approximate snapshots and drift over time. Most Indian titles have too few critic reviews for a Rotten Tomatoes score, so keep "no RT score" ticked or they disappear. Google's audience score isn't available to outside apps, so each card links to Google reviews instead.</div>`}
+// ---------- Date night: multi-select genres and moods, 3 picks at a time ----------
+function dnChips(){const dg=S.f.dg||[],dm=S.f.dm||[];
+ return '<div class="lbl">Genres (tick any)</div><div class="dnc">'+GEN.map(g=>`<button class="dnchip${dg.includes(g)?' on':''}" data-a="dn" data-x="g:${g}">${g}</button>`).join('')+'</div>'
+ +'<div class="lbl">Moods (tick any)</div><div class="dnc">'+MOODS.map(m=>`<button class="dnchip${dm.includes(m)?' on':''}" data-a="dn" data-x="m:${m}">${m}</button>`).join('')+'</div>'
+ +'<div class="hint">Nothing ticked means any. A title qualifies if it has any ticked genre and any ticked mood.</div>'}
+function dnCard(r){return '<div class="dnp"><div>'+tileHTML(r.t)+'</div><div class="dnt">'+esc(r.t.t)+'</div>'+badges(r.t)+'<div class="syn">'+esc(r.t.syn)+'</div><div class="hint">'+r.t.y+' - '+r.t.rt+'m - '+r.t.g.join(', ')+'<br>'+r.t.mg.join(', ')+(r.t.mg.length?' - ':'')+'match '+r.g+'</div>'
+ +'<div class="dnr swl">'+LNK(r.t)+'</div></div>'}
+function dnPick(x){if(x=='new')dnEx=[];const dg=S.f.dg||[],dm=S.f.dm||[];
+ const all=compute().filter(r=>(!dg.length||r.t.g.some(g=>dg.includes(g)))&&(!dm.length||r.t.mg.some(m=>dm.includes(m))));
+ const rs=all.filter(r=>!dnEx.includes(r.t.id)).slice(0,3);
+ if(!rs.length){dnEx=[];$('dn').innerHTML='<div class="empty">'+(all.length?'That was every match. Tap the red button to start over.':'Nothing matches these genres and moods. Tick more, or loosen the filters above.')+'</div>';return}
+ rs.forEach(r=>dnEx.push(r.t.id));
+ $('dn').innerHTML='<div class="dng">'+rs.map(dnCard).join('')+'</div><div style="text-align:center;margin-top:10px"><button class="b" data-a="dn" data-x="again">Show 3 more</button><div class="hint" style="margin-top:6px">'+all.length+' titles match your picks</div></div>'}
+function resCard(r,i){const miss=ts(r.t).filter(k=>S.members.some(p=>!p.svc.includes(k)));
+ return `<div class="rc">${i!=null?`<div class="rank">${i+1}</div>`:''}${tileHTML(r.t)}<div class="rb"><h4>${esc(r.t.t)}</h4><div class="meta">${r.t.y} - ${r.t.type} - ${r.t.rt}m${r.t.type=='Show'?'/ep':''} - ${r.t.g.join(', ')}</div>
+ ${badges(r.t)}<div class="syn">${esc(r.t.syn)}</div>
+ ${S.members.map((p,j)=>`<div class="bar"><span class="n" style="color:${COL[j]}">${esc(p.name)}</span><i><u style="width:${r.pc[j]}%;background:${COL[j]}"></u></i><em>${r.pc[j]}%</em></div>`).join('')}
+ <div class="grp">Group score <b>${r.g}</b></div>
+ <div>${ts(r.t).map(k=>`<span class="svc ${r.shs.includes(k)?'sh':''}">${SV[k]}</span>`).join('')}</div>
+ <div class="row" style="gap:6px;margin:4px 0">${S.members.map((p,j)=>{const on=(p.wl||[]).includes(r.t.id);return `<button class="b" style="color:${COL[j]}" data-a="wl" data-x="${p.id}" data-y="${r.t.id}">${on?'&#9829;':'&#9825;'} ${esc(p.name)}</button>`}).join('')}</div>
+ <div class="swl">${LNK(r.t)}</div>
+ <div class="why">${why(r)}</div>
+ ${miss.length&&!r.shs.length?'<div>'+miss.map(k=>`<a class="trial" href="${AFF[k]}" target="_blank" rel="sponsored noopener">Start free trial: ${SV[k]} (placeholder)</a>`).join('')+'</div>':''}</div></div>`}
+// ---------- swipe (Tinder-style) ----------
+let DECK=null,DECKWHO=null,UNDO=null,FOPEN=false;
+document.addEventListener('toggle',e=>{if(e.target.id=='flt')FOPEN=e.target.open},true);
+function who(){let v=null;try{v=+localStorage.getItem('wt_who')}catch(e){}return mem(v)?v:S.members[0].id}
+function shuf(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function buildDeck(){const me=who(),M=S.members,mine=S.sw[me]||{},sh=sharedSvc(),f=S.f;
+ const ok=CAT.filter(t=>mine[t.id]===undefined&&!M.some(p=>p.seen.includes(t.id))&&ratingOk(t)&&(!f.type||t.type==f.type)&&(!f.lang||langOk(t.l,f.lang))&&(f.req?ts(t).some(k=>sh.includes(k)):ts(t).some(k=>M.some(p=>p.svc.includes(k)))));
+ const liked=id=>M.some(p=>p.id!=me&&(S.sw[p.id]||{})[id]==1);
+ const A=shuf(ok.filter(t=>liked(t.id)).map(t=>t.id)),B=shuf(ok.filter(t=>!liked(t.id)).map(t=>t.id)),d=[];let i=0;
+ while(A.length||B.length){d.push(((i%3==1&&A.length)||!B.length)?A.shift():B.shift());i++}
+ DECK=d;DECKWHO=me}
+function matches(){const M=S.members;if(M.length<2)return[];const ids=Object.keys(S.sw[M[0].id]||{}).filter(id=>M.every(p=>(S.sw[p.id]||{})[id]==1)).map(Number);
+ return ids.filter(id=>CAT[id]&&!M.some(p=>p.seen.includes(id)))}
+function swCard(t,back){return `<div class="swc${back?' back':''}"${back?'':' id="swtop"'} style="background:${grad(t)}"><div class="bigt">${esc(t.t)}</div><div class="shade"></div>${back?'':'<div class="stamp l">LIKE</div><div class="stamp n">NOPE</div><div class="stamp s">SEEN</div>'}
+ <div class="in"><div class="hint" style="color:#ddd">${t.type=='Show'?'Series':'Movie'} &middot; ${t.y} &middot; ${t.rt}m${t.type=='Show'?'/ep':''}${t.l!='en'?' &middot; '+LANGS[t.l]:''}</div><h3>${esc(t.t)}</h3>${badges(t)}<div class="syn">${esc(t.syn)}</div>
+ <div class="hint" style="color:#ccc">${t.g.join(' &middot; ')}</div><div>${ts(t).map(k=>`<span class="svc" style="color:#ddd;border-color:#555">${SV[k]}</span>`).join('')}</div><div class="swl" style="margin-top:8px">${LNK(t)}</div></div></div>`}
+function swipe(v){const me=who(),id=DECK&&DECK[0];if(id==null)return;const mine=S.sw[me]=S.sw[me]||{};
+ if(v=='s'){const p=mem(me);if(p&&!p.seen.includes(id))p.seen.push(id);mine[id]=0}else mine[id]=+v;
+ UNDO={id,v,me};DECK.shift();
+ const isM=v=='1'&&S.members.length>1&&S.members.every(p=>(S.sw[p.id]||{})[id]==1);
+ render();if(isM)showMatch(id,"It's a match!")}
+function fly(v){const el=$('swtop');if(!el){swipe(v);return}const dx=v=='1'?1:v=='-1'?-1:0;
+ el.style.transition='transform .28s ease-in,opacity .28s';el.style.transform=dx?`translate(${dx*700}px,40px) rotate(${dx*28}deg)`:'translate(0,-900px)';el.style.opacity='.2';
+ const st=el.querySelector(dx>0?'.stamp.l':dx<0?'.stamp.n':'.stamp.s');if(st)st.style.opacity=1;setTimeout(()=>swipe(v),230)}
+function showMatch(id,title){const t=CAT[id];const o=document.createElement('div');o.className='match';o.id='match';
+ o.innerHTML=`<div class="box"><h2>${esc(title)}</h2><div class="hint">${S.members.map(p=>esc(p.name)).join(' and ')} both want to watch</div>${tileHTML(t)}<div style="font-size:22px;font-weight:800">${esc(t.t)}</div>${badges(t).replace('rbdg"','rbdg" style="justify-content:center"')}<p class="syn">${esc(t.syn)}</p><div class="hint">${ts(t).map(k=>SV[k]).join(', ')} (approx.)</div>
+ <div class="row" style="justify-content:center;margin-top:14px"><button class="prim" data-a="mwatch" data-x="${id}">Watch it tonight</button><button class="b" data-a="mclose">Keep swiping</button></div></div>`;
+ document.body.appendChild(o);confetti()}
+// ---------- how well the app knows each person ----------
+function quality(p){const sw=Object.values((S.sw||{})[p.id]||{}).filter(v=>v).length,n=Object.keys(p.gs).filter(k=>p.gs[k]).length+Object.keys(p.ms).filter(k=>p.ms[k]).length,r=Object.keys(p.rate).length;
+ const pts=Math.min(n,8)+r*2+sw+Math.min(p.seen.length,20)*.3+(p.wl||[]).length*.5,lv=pts<6?0:pts<15?1:pts<30?2:3;
+ const next=n<4?'set a few genre likes and dislikes (Edit)':r<5?'do the 10-card taste swipe (Edit)':sw<20?`swipe ${20-sw} more cards on the Swipe tab`:!S.hist.some(h=>h.r&&h.r[p.id])?'rate a movie night in History':'all set. Keep rating after each watch';
+ return{lv,next,label:['Just starting','Getting there','Good','Dialed in'][lv]}}
+const qBar=p=>{const q=quality(p);return `<div class="q">${[0,1,2,3].map(i=>`<i class="${i<=q.lv?'on':''}"></i>`).join('')}</div><div class="hint">How well the app knows ${esc(p.name)}: <b style="color:var(--tx)">${q.label}</b>. Next: ${q.next}.</div>`};
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+function welcomeCard(){if(lsGet('wt_welcome'))return '';const M=S.members,p0=M[0];
+ const s1=M.every(p=>!p.demo),s2=M.some(p=>quality(p).lv>=1),s3=Object.values(S.sw||{}).some(o=>Object.keys(o).length),s4=S.hist.length>0;
+ const st=(done,a,x,t,d)=>`<button class="step${done?' done':''}" data-a="${a}" data-x="${x}"><b>${t}</b>${d}</button>`;
+ return `<div class="welcome"><div class="row"><h3 style="margin:0" class="sp">Welcome to WatchTogether &#127871;</h3><button class="b" data-a="welx">Hide</button></div>
+ <p class="sub" style="margin:6px 0 0">Four steps, about five minutes. Tap a step to jump there. Anything marked ${LEARN('')} teaches the app your taste. Anything marked ${ONLY()} only narrows tonight's results.</p>
+ <div class="steps">${st(s1,'edit',p0.id,'1. Names and services','Rename each person and tick the streaming apps you pay for.')}
+ ${st(s2,'edit',p0.id,'2. Teach your taste','Genre sliders plus a 10-card taste swipe, for each person.')}
+ ${st(s3,'go','swipe','3. Swipe together','Each person swipes. Both swipe right = a match.')}
+ ${st(s4,'go','tonight','4. Pick and rate','Get tonight\'s picks, then rate it afterwards in History.')}</div></div>`}
+function showHelp(){if($('help'))return;const o=document.createElement('div');o.className='help';o.id='help';const reg=region();
+ o.innerHTML=`<div class="in"><div class="row"><h2 class="sp" style="margin:0">How WatchTogether works</h2><button class="prim" data-a="helpx">Close</button></div>
+ <h2>Quick start</h2><ol><li><b>People</b>: tap <i>Edit</i> on each person. Set their name and the streaming apps they have.</li><li>In the same screen, move the <b>genre sliders</b> and do the <b>10-card taste swipe</b>.</li><li>Open <b>Swipe</b>. Each person picks their own name and swipes. When everyone swipes right on the same title, it's a match.</li><li>Or open <b>Tonight</b> for a ranked list, a shortlist vote, or the spin wheel.</li><li>After watching, give stars in <b>History</b>. That is the strongest signal you can give.</li></ol>
+ <h2>What teaches the app your taste</h2><table><tr><th>What you do</th><th>Where</th><th>Effect</th></tr>
+ <tr><td>Star rating after watching</td><td>History</td><td>${LEARN('strongest')} Boosts or buries similar titles for that person.</td></tr>
+ <tr><td>10-card taste swipe</td><td>People &rarr; Edit</td><td>${LEARN('strong')} Like/dislike on well-known titles.</td></tr>
+ <tr><td>Genre and mood sliders</td><td>People &rarr; Edit</td><td>${LEARN('strong')} <b>Veto</b> hides that genre for the whole group.</td></tr>
+ <tr><td>Swipe right / left</td><td>Swipe</td><td>${LEARN('medium')} Also creates matches.</td></tr>
+ <tr><td>Watchlist hearts &#9825;</td><td>Tonight's picks</td><td>${LEARN('light')}</td></tr>
+ <tr><td>"Seen it" and history import</td><td>Swipe, People &rarr; Edit</td><td>${LEARN('light')} Mainly hides titles you've watched.</td></tr>
+ <tr><td>Runtime, type, mood, language, IMDb, Rotten Tomatoes, services, fairness, date-night chips</td><td>Tonight, Swipe</td><td>${ONLY()} Change what you see now. Nothing is learned.</td></tr>
+ <tr><td>Shortlist votes, vetoes, spin wheel</td><td>Vote, Tonight</td><td>${ONLY('Tonight only')} Decide tonight's winner. Nothing is learned.</td></tr></table>
+ <h2>Each tab</h2><ul><li><b>People</b>: who is in the group, their apps, taste, history import, and how well the app knows each person.</li><li><b>Swipe</b>: Tinder-style cards with synopsis, IMDb and Rotten Tomatoes. Matches appear below the cards.</li><li><b>Tonight</b>: a ranked list for the whole group with filters, date-night picks and a spin wheel.</li><li><b>Vote</b>: thumbs up, down or veto on a top-5 shortlist, then reveal the winner.</li><li><b>History</b>: what you watched. Rate it here.</li></ul>
+ <h2>Using it on two phones</h2><ul><li>The owner shares this page from the <b>Share</b> menu (top right) by email. The other person opens the invite and signs in to Claude with that email.</li><li>Everything is shared and synced live except one thing: on <b>Swipe</b>, each phone must tap its own name once. Otherwise both people's swipes are saved under one name.</li></ul>
+ <h2>Accuracy and privacy</h2><ul><li>Streaming availability is approximate for ${reg=='IN'?'India. Disney+, HBO and Hulu titles are assumed to be on JioHotstar':'the US'} and changes often. Switch region on the People tab.</li><li>IMDb and Rotten Tomatoes scores are approximate snapshots, not live. Many Indian titles have no Rotten Tomatoes score. Google's audience score isn't available to apps, so cards link to Google reviews.</li><li>Your data lives only in this page and is visible to the people it's shared with. Nothing is sent to Netflix or any other service, and the app cannot sign in to them.</li></ul>
+ <h2>Something not working?</h2><ul><li><b>"No titles match" / "No more cards"</b>: loosen IMDb, Rotten Tomatoes, type or language. Untick "Only on services we both have". Or reset swipes.</li><li><b>No matches appearing</b>: check that each phone tapped its own name on Swipe.</li><li><b>Recommendations feel off</b>: the People tab shows what to do next for each person.</li></ul>
+ <p style="margin-top:20px"><button class="prim" data-a="helpx">Got it</button></p></div>`;
+ document.body.appendChild(o)}
+// ---------- views ----------
+const lvl=v=>['Veto','Dislike','Neutral','Like','Love'][v+2];
+const V={};
+V.group=()=>{const M=S.members;
+ return `${welcomeCard()}<h2>Your group (${M.length}/6)</h2><p class="sub">Tap <b>Edit</b> on each person to set their apps and taste. The green bars show how well the app knows them, and what to do next.</p>
+ ${M.length>3?'<div class="warn">Groups of 4+ are a Premium feature ($2.99/mo). Free preview is on during this beta.</div>':''}
+ ${M.map((p,i)=>`<div class="card"><div class="row pc" style="align-items:flex-start"><span class="av" style="background:${COL[i]}">${esc(p.name[0]||'?')}</span><div class="sp"><b>${esc(p.name)}</b>${p.demo?' <span class="hint">(tap Edit to set up)</span>':''}<div class="hint">${p.svc.map(k=>SV[k]).join(', ')||'No services set'} - ${Object.keys(p.rate).length} rated, ${p.seen.length} seen</div>${qBar(p)}</div>
+ <button class="b" data-a="edit" data-x="${p.id}">Edit / Import / Share</button><button class="b nope" data-a="rm" data-x="${p.id}">Remove</button></div></div>`).join('')}
+ <div class="row"><button class="b" data-a="add">+ Add person</button><button class="b" data-a="solo">I'm joining remotely: just me</button><button class="b" data-a="reset">Start over</button><button class="prim" data-a="go" data-x="swipe">Can't decide? Swipe</button></div>
+ <div class="card" style="margin-top:14px"><div class="row"><b class="sp">Where do you watch?</b><select data-f="reg">${[['US','United States'],['IN','India']].map(([v,l])=>`<option value="${v}" ${region()==v?'selected':''}>${l}</option>`).join('')}</select></div><div class="hint" style="margin-top:6px">Sets which streaming apps you see. ${region()=='IN'?'India: Netflix, Prime Video, JioHotstar (which carries Disney+, HBO and most Hulu shows) and Apple TV. The mapping is approximate.':'US: Netflix, Prime Video, Disney+, HBO Max, Hulu and Apple TV.'}</div></div>
+ <details class="qh"><summary>Using separate phones without sharing this page?</summary><p>Each person can open their own copy, fill in their profile, then tap <i>Share my taste</i> (in Edit) and send the code. Paste the codes below. Sharing this page by email (Share menu, top right) is simpler: everything syncs automatically.</p></details>
+ <div class="card" style="margin-top:14px"><h3>Combine shared codes (host)</h3><p class="sub">Paste one or more "Share my taste" codes or links (any separator). Opening a shared link on this device adds that person automatically. The first import replaces the sample people.</p>
+ <textarea id="codes" placeholder="WT1.xxxxx  WT1.yyyyy ..."></textarea><div class="row" style="margin-top:8px"><button class="prim" data-a="import">Combine codes</button><button class="b" data-a="go" data-x="tonight">See recommendations</button></div></div>`};
+V.edit=()=>{const p=mem(S.ed);if(!p){S.view='group';return V.group()}
+ return `<h2>${esc(p.name)}'s profile</h2><div class="card"><div class="lbl">Name</div><input type="text" maxlength="12" value="${esc(p.name)}" data-name="1">
+ <div class="lbl">Streaming apps they have ${ONLY('Availability only')}</div>${RS().map(k=>`<span class="chip ${p.svc.includes(k)?'on':''}" data-a="svc" data-x="${k}">${SV[k]}</span>`).join('')}
+ <div class="lbl">Genres ${LEARN('strong')}</div><div class="hint">Left = Veto (never show this genre to the group), right = Love. Leave Neutral if unsure.</div>${GEN.map(g=>`<div class="sl"><span>${g}</span><input type="range" min="-2" max="2" step="1" value="${p.gs[g]||0}" data-gs="${g}"><em>${lvl(p.gs[g]||0)}</em></div>`).join('')}
+ <div class="lbl">Moods ${LEARN('strong')}</div>${MOODS.map(m=>`<div class="sl"><span>${m}</span><input type="range" min="-2" max="2" step="1" value="${p.ms[m]||0}" data-ms="${m}"><em>${lvl(p.ms[m]||0)}</em></div>`).join('')}
+ <div class="lbl">10-card taste swipe ${LEARN('strong')}</div><div class="hint" style="margin-bottom:6px">Like or dislike 10 well-known titles. It's the fastest way to teach the app.</div><button class="prim" data-a="ob">Start 10-card taste swipe</button> <span class="hint">${Object.keys(p.rate).length} rated, ${p.seen.length} seen</span></div>
+ <div class="card"><div class="hint">${qBar(p)}</div></div><div class="card imp"><h3>Import watch history ${LEARN('hides what you\'ve seen')}</h3><p class="sub">None of the streaming services let outside apps sign in and read your history, so this works by file or paste. Anything matched is marked as seen and stops being recommended.</p>
+ <ol><li><b>Netflix</b>: open <a href="https://www.netflix.com/viewingactivity" target="_blank" rel="noopener">netflix.com/viewingactivity</a> for this profile, tap <b>Download all</b>, then choose that CSV below.</li>
+ <li><b>Prime Video</b>: Settings &rarr; Watch history lists titles but has no download. Copy the titles in, or request your data from Amazon (it can take days).</li>
+ <li><b>${region()=='IN'?'JioHotstar, Apple TV':'Hulu, HBO Max, Apple TV'}</b>: no download button. Paste titles you remember, or file a data request (Apple: <a href="https://privacy.apple.com" target="_blank" rel="noopener">privacy.apple.com</a>).</li></ol>
+ <input type="file" id="histfile" accept=".csv,.txt,text/csv,text/plain" style="font-size:13px;max-width:100%"><textarea id="histtxt" style="margin-top:8px" placeholder="Or paste titles, one per line, e.g.&#10;Breaking Bad: Season 1: Pilot&#10;Dune: Part Two&#10;Panchayat"></textarea>
+ <div class="row" style="margin-top:8px"><button class="prim" data-a="imph">Import as seen</button><span class="hint">Only titles in this app's catalog (${CAT.length}) can match.</span></div>
+ ${IMP&&IMP.pid==p.id?`<div class="hint" style="margin-top:8px">Read ${IMP.lines} lines, matched ${IMP.n} titles (${IMP.added} new): ${IMP.names.map(esc).join(', ')||'none'}</div>`:''}</div>
+ <div class="card"><h3>Share my taste</h3><p class="sub">On your own phone? Send this code or link to the host. It contains only your name, services and taste, no account.</p>
+ <textarea id="code" readonly>${enc(p)}</textarea><div class="row" style="margin-top:8px"><button class="prim" data-a="copy" data-x="code">Copy code</button><button class="b" data-a="copy" data-x="link">Copy link</button></div></div>
+ <button class="b" data-a="go" data-x="group">Done</button>`};
+const OB=['Inception','The Office (US)','Titanic','Get Out','Toy Story','Breaking Bad','Knives Out','3 Idiots','Dune','Parasite'].map(tid);
+V.ob=()=>{const o=S.ob,t=CAT[OB[o.i]];
+ return `<h2>Taste swipe: ${esc(mem(S.ed).name)}</h2><div class="prog"><u style="width:${o.i*10}%"></u></div>
+ <div class="obcard" id="obcard">${tileHTML(t)}<div><b>${esc(t.t)}</b></div><div class="hint">${t.g.join(', ')} - ${t.rt}m - ${t.type}</div><div class="hint">Swipe right = like, left = dislike, up = haven't seen, or tap below (${o.i+1}/10)</div>
+ <div class="row" style="justify-content:center"><button class="b nope" data-a="ob1" data-x="d">Dislike</button><button class="b" data-a="ob1" data-x="u">Haven't seen</button><button class="b" data-a="ob1" data-x="s">Seen it</button><button class="b love" data-a="ob1" data-x="l">Like</button></div></div>`};
+V.swipe=()=>{const M=S.members,me=who();if(!DECK||DECKWHO!==me)buildDeck();
+ const t=DECK[0]!=null?CAT[DECK[0]]:null,nx=DECK[1]!=null?CAT[DECK[1]]:null,ms=matches(),mine=Object.keys(S.sw[me]||{}).length;
+ return `<h2>Can't decide? Swipe ${LEARN('medium')}</h2><p class="sub">Each of you swipes privately. A title only becomes a match when ${M.length>1?'everyone':'(add a second person)'} swipes right.</p>
+ <details class="qh"><summary>How swiping works</summary><ul><li><b>Right / &#9829;</b> = want to watch. <b>Left / &#10005;</b> = not interested. <b>Up / &#128065;</b> = already seen (hidden from everyone's picks).</li><li>Two phones: open this page on both and tap your <b>own name</b> below. Your swipes stay hidden from the other person until there's a match.</li><li>Titles the other person already liked come up more often, so you get matches sooner.</li><li>Every swipe also improves the Tonight recommendations.</li><li>The filters only narrow the deck. They don't teach the app anything.</li></ul></details>
+ <div class="card"><div class="row"><span class="hint">Swiping as</span>${M.map(p=>`<span class="chip ${p.id==me?'on':''}" data-a="who" data-x="${p.id}">${esc(p.name)}</span>`).join('')}</div>
+ <details id="flt" ${FOPEN?'open':''} style="margin-top:8px"><summary class="hint" style="cursor:pointer;font-size:13px">Filters: IMDb ${+S.f.imdb?S.f.imdb+'+':'any'} &middot; RT ${+S.f.rtm?S.f.rtm+'%+':'any'} &middot; ${S.f.type=='Movie'?'movies':S.f.type=='Show'?'series':'movies + series'}${S.f.req?' &middot; shared services':''} (tap to change) ${ONLY()}</summary>${ratingFilters(true)}</details></div>
+ <div class="swwrap">${t?(nx?swCard(nx,true):'')+swCard(t,false):'<div class="empty" style="position:absolute;inset:0;display:grid;place-items:center">No more cards with these filters. Loosen IMDb, Rotten Tomatoes or type, or reset your swipes below.</div>'}</div>
+ ${t?`<div class="swb"><button class="u" data-a="swundo" title="Undo"${UNDO&&UNDO.me==me?'':' disabled style="opacity:.35"'}>&#8630;</button><button class="x" data-a="sw" data-x="-1" title="Nope">&#10005;</button><button class="s" data-a="sw" data-x="s" title="Already seen">&#128065;</button><button class="h" data-a="sw" data-x="1" title="Want to watch">&#9829;</button></div>
+ <p class="hint" style="text-align:center">Drag the card: right = want to watch, left = no, up = already seen. Arrow keys work on a computer. ${DECK.length} cards left.</p>`:''}
+ <h2>Matches (${ms.length})</h2>
+ ${ms.length?`<div class="row" style="margin-bottom:10px"><button class="prim" data-a="mrand">Pick one of our matches at random</button></div><div class="mlist">${ms.map(id=>{const m=CAT[id];return `<div class="card">${tileHTML(m)}<b>${esc(m.t)}</b>${badges(m)}<button class="b" data-a="mwatch" data-x="${id}">Watching this</button></div>`}).join('')}</div>`:`<div class="empty">No matches yet. ${M.length>1?'Keep swiping, both of you. Titles the other person liked show up more often in your deck.':'Add a second person on the People tab.'}</div>`}
+ <div class="row" style="margin-top:14px"><button class="b" data-a="swreset">Reset ${esc((mem(me)||{}).name||'my')}'s swipes</button><span class="hint">${mine} swiped so far</span></div>`};
+V.tonight=()=>{const f=S.f;
+ return `<h2>Tonight's filters ${ONLY()}</h2><details class="qh"><summary>How tonight's picks are ranked</summary><ul><li>Each title gets a match % for each person, based on what trains the app: genre and mood sliders, the taste swipe, swipes, hearts and star ratings.</li><li><b>Group score</b> blends those. The <b>fairness slider</b> decides the mix: left favours the average, right makes sure nobody hates the pick.</li><li>Anything vetoed, disliked or already seen by anyone is left out.</li><li>Filters here only narrow the list. Nothing is learned from them.</li></ul></details><div class="card"><div class="row">
+ <label>Max runtime <select data-f="rt">${[[0,'Any'],[30,'30m (episodes)'],[100,'100m'],[130,'130m'],[160,'160m']].map(([v,l])=>`<option value="${v}" ${f.rt==v?'selected':''}>${l}</option>`).join('')}</select></label>
+ <label>Type <select data-f="type">${[['','Movie or series'],['Movie','Movie'],['Show','Series']].map(([v,l])=>`<option value="${v}" ${f.type==v?'selected':''}>${l}</option>`).join('')}</select></label>
+ <label>Mood <select data-f="mood"><option value="">Any</option>${MOODS.map(m=>`<option ${f.mood==m?'selected':''}>${m}</option>`).join('')}</select></label>
+ <label>Language <select data-f="lang">${[['','Any'],['en','English'],['hi','Hindi'],['in','Indian (Hindi/Tamil/Telugu/Kannada)'],['ko','Korean'],['ja','Japanese'],['other','Other international']].map(([v,l])=>`<option value="${v}" ${f.lang==v?'selected':''}>${l}</option>`).join('')}</select></label></div>
+ ${ratingFilters(false)}
+ <div class="lbl">Fairness: <span id="fv"></span></div><input type="range" min="0" max="100" value="${f.fair}" data-f="fair" style="width:100%"><div class="hint">Crowd-pleaser (average) &larr; &rarr; Nobody miserable (least misery)</div>
+ <div class="row" style="margin-top:8px"><label><input type="checkbox" data-f="req" ${f.req?'checked':''}> Require a service everyone has</label> <span class="hint" id="shared"></span></div></div>
+ <h2>Date night ${ONLY()}</h2><div class="card"><div class="hint" style="margin-bottom:4px">Tick genres and moods for tonight and get three picks at a time.</div><div id="dnf">${dnChips()}</div><button class="prim" data-a="dn" data-x="new" style="margin-top:10px">Date night: pick for us</button><div id="dn"></div></div>
+ ${S.members.some(p=>(p.wl||[]).length)?'<h2>Watchlists</h2><div class="card">'+S.members.map(p=>(p.wl||[]).length?'<div><b>'+esc(p.name)+'</b>: '+p.wl.map(id=>CAT[id]?esc(CAT[id].t):'').join(', ')+'</div>':'').join('')+'</div>':''}
+ <h2>Tonight's picks</h2><p class="sub">Tap a person's &#9825; to add a title to their watchlist ${LEARN('light')}. Availability is approximate (${region()=='IN'?'India':'US'}).</p>
+ <div class="res" id="results"></div>
+ <div class="row" style="margin:14px 0"><button class="prim" data-a="short">Make top-5 shortlist and vote</button></div>
+ <h2>Can't decide? Spin the wheel ${ONLY('Just for fun')}</h2><div class="card row"><canvas id="wheel" width="300" height="300"></canvas><div><button class="prim" id="spin" data-a="spin">Spin the top picks</button><div id="win" style="font-size:18px;font-weight:800;margin-top:8px"></div></div></div>`};
+V.vote=()=>{const M=S.members;if(!S.short.length)return `<h2>Group vote</h2><div class="empty">No shortlist yet. Go to Tonight and tap "Make top-5 shortlist".</div>`;
+ const rows=S.short.map(id=>{const t=CAT[id];return `<div class="card"><div class="row" style="align-items:flex-start">${tileHTML(t)}<div class="sp"><b>${esc(t.t)}</b><div class="hint">${t.y} - ${t.rt}m - ${t.g.join(', ')}</div>${badges(t)}<div class="syn">${esc(t.syn)}</div>
+ ${M.map((p,j)=>{const v=(S.votes[id]||{})[p.id];return `<div class="vr"><span class="n" style="color:${COL[j]}">${esc(p.name)}</span><button class="b love ${v==1?'on':''}" data-a="vt" data-x="${id}" data-y="${p.id}:1">&#128077;</button><button class="b ${v==-1?'on':''}" data-a="vt" data-x="${id}" data-y="${p.id}:-1">&#128078;</button><button class="b nope ${v=='v'?'on':''}" data-a="vt" data-x="${id}" data-y="${p.id}:v">Veto</button></div>`}).join('')}</div></div></div>`}).join('');
+ let w='';if(S.win!=null&&CAT[S.win]){const t=CAT[S.win];w=`<div class="win"><div class="hint">TONIGHT'S WINNER</div><div style="font-size:26px;font-weight:800;margin:6px 0">${esc(t.t)}</div><div class="hint">${t.y} - ${t.rt}m - ${ts(t).map(k=>SV[k]).join(', ')} (approx.)</div><div class="row" style="justify-content:center;margin-top:12px"><button class="prim" data-a="watch">We watched it - save to history</button></div></div>`}
+ return `<h2>Group vote ${ONLY('Tonight only')}</h2><p class="sub">Each person: thumbs up, thumbs down, or veto (a veto removes the title). The most thumbs wins, and ties go to the higher group score. Votes decide tonight only. To teach the app, rate the winner in History afterwards.</p>${w}${rows}<div class="row"><button class="prim" data-a="reveal">Reveal winner</button><button class="b" data-a="clearvote">Clear votes</button></div>`};
+V.hist=()=>{if(!S.hist.length)return `<h2>Movie night history</h2><div class="empty">No nights yet. Pick a winner in Vote or Swipe and save it here. After watching, rate it so future picks learn from it.</div>`;
+ return `<h2>Movie night history ${LEARN('strongest')}</h2><p class="sub">Give stars after watching. 4 to 5 stars boosts similar titles for that person and 1 to 2 buries them. This is the most useful thing you can do to improve picks.</p>`+S.hist.map((h,hi)=>{const t=CAT[h.tid];if(!t)return '';return `<div class="card"><div class="row" style="align-items:flex-start">${tileHTML(t)}<div class="sp"><b>${esc(t.t)}</b><div class="hint">${esc(h.date)}</div>
+ ${h.m.map(m=>`<div class="vr"><span class="n">${esc((mem(m.id)||m).name)}</span>${[1,2,3,4,5].map(s=>`<button class="star ${(h.r[m.id]||0)>=s?'on':''}" data-a="rate" data-x="${hi}" data-y="${m.id}:${s}">&#9733;</button>`).join('')}</div>`).join('')}</div></div></div>`}).join('')};
+V.plus=()=>{const days=[];const d0=new Date();for(let i=0;i<14;i++){const d=new Date(d0.getTime()+i*864e5);days.push(`<div class="${d.getDay()==5||d.getDay()==6?'hot':''}">${d.getMonth()+1}/${d.getDate()}</div>`)}
+ return `<h2>WatchTogether Premium</h2><div class="plan"><h3>$2.99 / month</h3><ul style="margin:6px 0 12px;padding-left:18px;color:#c9cde0"><li>Groups of 4 to 6 people (free: up to 3)</li><li>Calendar of movie nights with reminders</li><li>Saved watchlists and shared history</li><li>"Split the subscription" suggestions</li></ul><button class="prim" data-a="wait">Join waitlist</button> <span class="hint">Teaser only: billing is not live.</span></div>
+ <div class="card"><h3>Movie night calendar (Premium preview)</h3><div class="cal">${days.join('')}</div><p class="hint">Highlighted days are suggested weekend slots. Scheduling is a Premium feature.</p></div>
+ <div class="card"><h3>Start a free trial</h3><p class="sub">PLACEHOLDER links (example.com), not real affiliate links. In a live app these would be affiliate links and we may earn a commission.</p>${RS().map(k=>`<a class="trial" href="${AFF[k]}" target="_blank" rel="sponsored noopener">Start free trial: ${SV[k]} (placeholder)</a>`).join('<br>')}<p class="hint">Service availability is approximate and may change.</p></div>`};
+function render(){document.querySelectorAll('#nav button').forEach(b=>{b.classList.toggle('on',b.dataset.x==S.view);if(b.dataset.x=='plus')b.style.display=(S.members.length<=2&&S.view!='plus')?'none':''});
+ if(!V[S.view])S.view='group';if(!READY){const tg=$('sync');if(tg)tg.textContent='Availability: approx. ('+(region()=='IN'?'India':'US')+')'}$('app').innerHTML=V[S.view]();if(S.view=='tonight')renderResults();save()}
+function renderResults(){const f=S.f;if(!$('fv'))return;$('fv').textContent=f.fair+'% least-misery / '+(100-f.fair)+'% average';
+ const sh=sharedSvc();$('shared').textContent=sh.length?'Shared now: '+sh.map(k=>SV[k]).join(', '):'No service is shared by everyone';
+ last=compute().slice(0,f.n);
+ $('results').innerHTML=last.length?last.map((r,i)=>resCard(r,i)).join(''):'<div class="empty">No titles match. Loosen the filters, uncheck "Require a service everyone has", or relax a veto.</div>';
+ drawWheel(ang)}
+// ---------- wheel ----------
+let ang=0,spinning=false;
+function drawWheel(a){const c=$('wheel');if(!c)return;const x=c.getContext('2d'),W=c.width,R=W/2-10;x.clearRect(0,0,W,W);const n=Math.min(last.length,8);
+ if(!n){x.fillStyle='#8b91a5';x.font='14px system-ui';x.textAlign='center';x.fillText('No picks to spin',W/2,W/2);return}
+ const sl=2*Math.PI/n;
+ for(let i=0;i<n;i++){const t=last[i].t,s=a+i*sl;x.beginPath();x.moveTo(W/2,W/2);x.arc(W/2,W/2,R,s,s+sl);x.closePath();x.fillStyle=`hsl(${hue(t.t)},60%,38%)`;x.fill();x.strokeStyle='#0b0c10';x.lineWidth=2;x.stroke();
+  x.save();x.translate(W/2,W/2);x.rotate(s+sl/2);x.fillStyle='#fff';x.font='bold 11px system-ui';x.textAlign='right';x.fillText(t.t.length>20?t.t.slice(0,19)+'...':t.t,R-10,4);x.restore()}
+ x.beginPath();x.arc(W/2,W/2,16,0,7);x.fillStyle='#0b0c10';x.fill();x.beginPath();x.moveTo(W-2,W/2-12);x.lineTo(W-2,W/2+12);x.lineTo(W-26,W/2);x.closePath();x.fillStyle='#e50914';x.fill()}
+function spin(){const n=Math.min(last.length,8);if(!n||spinning)return;spinning=true;$('win').textContent='';
+ const start=ang,total=Math.PI*2*(5+Math.random()*3)+Math.random()*Math.PI*2,dur=4000,t0=performance.now();
+ (function f(now){const k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,3);ang=start+total*e;drawWheel(ang);if(k<1)return requestAnimationFrame(f);
+  spinning=false;const sl=2*Math.PI/n,a=((-ang)%(2*Math.PI)+2*Math.PI)%(2*Math.PI),r=last[Math.floor(a/sl)%n];
+  if($('win'))$('win').innerHTML=`Tonight: <span style="color:var(--acc)">${esc(r.t.t)}</span>`;confetti()})(performance.now())}
+// ---------- confetti ----------
+function confetti(){const c=$('conf');c.width=innerWidth;c.height=innerHeight;const x=c.getContext('2d');
+ const ps=Array.from({length:130},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,vx:Math.random()*4-2,vy:2+Math.random()*4,s:4+Math.random()*6,c:`hsl(${Math.random()*360},85%,60%)`,r:Math.random()*6}));
+ const t0=performance.now();(function f(now){const el=now-t0;x.clearRect(0,0,c.width,c.height);
+  ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.r+=.15;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);x.restore()});
+  if(el<3500)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})(t0)}
+// ---------- actions ----------
+function reveal(){const M=S.members,cands=[];
+ for(const id of S.short){const v=S.votes[id]||{};if(M.some(p=>v[p.id]=='v'))continue;let s=0;M.forEach(p=>{if(v[p.id]==1)s++;else if(v[p.id]==-1)s--});const g=(last.concat(compute()).find(r=>r.t.id==id)||{g:0}).g;cands.push({id,s:s+g/1000})}
+ if(!cands.length){S.win=null;toast('Every title was vetoed. Build a new shortlist.');return render()}
+ cands.sort((a,b)=>b.s-a.s);S.win=cands[0].id;render();confetti()}
+function applyRating(h,mid,s){const p=mem(mid);h.r[mid]=s;if(p){p.rate[h.tid]=[-1,-.6,.2,.7,1][s-1];if(!p.seen.includes(h.tid))p.seen.push(h.tid)}}
+function act(a,x,y,el){
+ if(a=='go'){S.view=x;if(x=='swipe')DECK=null;render();scrollTo(0,0)}
+ else if(a=='edit'){S.ed=+x;const p=mem(S.ed);if(p)p.demo=false;S.view='edit';render();scrollTo(0,0)}
+ else if(a=='rm'){if(S.members.length<=1)return toast('Need at least one person');S.members=S.members.filter(p=>p.id!=x);delete S.sw[x];S.short=[];S.win=null;DECK=null;render()}
+ else if(a=='add'){if(S.members.length>=6)return toast('Max 6 people');const p=mk(S.nid++,'Guest'+S.nid,'N');p.demo=false;S.members.push(p);S.ed=p.id;S.view='edit';render()}
+ else if(a=='solo'){const p=mk(S.nid++,'Me','');p.demo=false;S.members=[p];S.ed=p.id;S.short=[];S.win=null;S.view='edit';render();toast('Fill your profile, then tap Share my taste')}
+ else if(a=='reset'){const k=S.hist;S=def();S.hist=k;DECK=null;render()}
+ else if(a=='import'){const r=importText($('codes').value);toast(r.n?`Added ${r.n} ${r.n>1?'people':'person'}`+(r.bad?`, ${r.bad} invalid`:''):r.found?'Codes were invalid':'No WT1 codes found');if(r.n)render()}
+ else if(a=='imph')importHist();
+ else if(a=='svc'){const p=mem(S.ed),i=p.svc.indexOf(x);i<0?p.svc.push(x):p.svc.splice(i,1);DECK=null;render()}
+ else if(a=='copy'){const p=mem(S.ed),txt=x=='code'?enc(p):link(p);try{navigator.clipboard.writeText(txt).then(()=>toast('Copied'),()=>{$('code').select();document.execCommand('copy');toast('Copied')})}catch(e){$('code').select();try{document.execCommand('copy')}catch(_){}toast('Select and copy the code')}}
+ else if(a=='ob'){S.ob={i:0};S.view='ob';render()}
+ else if(a=='ob1'){const p=mem(S.ed),id=OB[S.ob.i];if(x=='l')p.rate[id]=1;else if(x=='d')p.rate[id]=-1;else if(x=='s'&&!p.seen.includes(id))p.seen.push(id);
+  S.ob.i++;if(S.ob.i>=10){S.view='edit';render();toast('Taste saved. Share your code below.')}else render()}
+ else if(a=='short'){const all=compute();if(!all.length)return toast('No picks to shortlist');S.short=all.slice(0,5).map(r=>r.t.id);S.votes={};S.win=null;S.view='vote';render();scrollTo(0,0)}
+ else if(a=='spin')spin();
+ else if(a=='vt'){const[m,v]=y.split(':');(S.votes[x]=S.votes[x]||{})[m]=v=='v'?'v':+v;S.win=null;render()}
+ else if(a=='reveal')reveal();
+ else if(a=='clearvote'){S.votes={};S.win=null;render()}
+ else if(a=='watch'){if(S.win==null||!CAT[S.win])return;const h={tid:S.win,date:new Date().toLocaleDateString(),m:S.members.map(p=>({id:p.id,name:p.name})),r:{}};S.members.forEach(p=>{if(!p.seen.includes(h.tid))p.seen.push(h.tid)});S.hist.unshift(h);S.short=[];S.votes={};S.win=null;S.view='hist';DECK=null;render();toast('Saved. Rate it after watching.')}
+ else if(a=='rate'){const[m,s]=y.split(':');applyRating(S.hist[+x],+m,+s);render()}
+ else if(a=='wl'){const p=mem(+x);if(p){p.wl=p.wl||[];const t=CAT[y]?CAT[y].id:y,i=p.wl.indexOf(t);i<0?p.wl.push(t):p.wl.splice(i,1);const sy=scrollY;render();scrollTo(0,sy)}}
+ else if(a=='dn'){const xs=String(x);if(xs.slice(0,2)=='g:'||xs.slice(0,2)=='m:'){const k=xs[0]=='g'?'dg':'dm',v=xs.slice(2),arr=(S.f[k]||[]).slice(),i=arr.indexOf(v);if(i<0)arr.push(v);else arr.splice(i,1);S.f[k]=arr;$('dnf').innerHTML=dnChips();save();if($('dn').innerHTML)dnPick('new');return}dnPick(xs)}
+ else if(a=='wait')toast('Thanks! Premium is a teaser, no billing is live.');
+ else if(a=='help')showHelp();
+ else if(a=='helpx'){const h=$('help');if(h)h.remove()}
+ else if(a=='welx'){lsSet('wt_welcome','1');render();toast('Tap "? Help" any time to see the guide again')}
+ // swipe
+ else if(a=='who'){try{localStorage.setItem('wt_who',x)}catch(e){}DECK=null;UNDO=null;render()}
+ else if(a=='sw')fly(String(x));
+ else if(a=='swundo'){if(!UNDO||UNDO.me!=who())return;const mine=S.sw[UNDO.me]||{};delete mine[UNDO.id];if(UNDO.v=='s'){const p=mem(UNDO.me);if(p)p.seen=p.seen.filter(i=>i!=UNDO.id)}if(DECK)DECK.unshift(UNDO.id);UNDO=null;render()}
+ else if(a=='swreset'){S.sw[who()]={};DECK=null;UNDO=null;render();toast('Swipes cleared')}
+ else if(a=='mclose'){const m=$('match');if(m)m.remove();render()}
+ else if(a=='mrand'){const ms=matches();if(!ms.length)return;showMatch(ms[Math.floor(Math.random()*ms.length)],"Tonight's pick")}
+ else if(a=='mwatch'){const m=$('match');if(m)m.remove();S.win=+x;act('watch')}
+}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(el)act(el.dataset.a,el.dataset.x,el.dataset.y,el)});
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset;if(!d)return;
+ if(d.name){const p=mem(S.ed);p.name=t.value.slice(0,12)||'?';if($('code'))$('code').value=enc(p);save()}
+ else if(d.gs||d.ms){const p=mem(S.ed),v=+t.value;if(d.gs)p.gs[d.gs]=v;else p.ms[d.ms]=v;t.nextElementSibling.textContent=lvl(v);$('code').value=enc(p);save()}
+ else if(d.f=='fair'){S.f.fair=+t.value;renderResults();save()}});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
+ if(t.id=='histfile'){const f=t.files&&t.files[0];if(!f)return;f.text().then(txt=>{$('histtxt').value=txt.slice(0,3e6);toast(`Loaded ${f.name}. Tap "Import as seen".`)}).catch(()=>toast('Could not read that file'));return}
+ if(d&&d.f=='reg'){const to=t.value;S.f.reg=to;S.members.forEach(p=>{let v=p.svc.slice();if(to=='IN'){p.svcUS=v.filter(k=>'DMH'.includes(k));if(p.svcUS.length)v.push('J');v=v.filter(k=>!'DMH'.includes(k))}else if(v.includes('J')){v=v.filter(k=>k!='J').concat(p.svcUS&&p.svcUS.length?p.svcUS:['D','M','H'])}p.svc=[...new Set(v)]});DECK=null;render();toast(to=='IN'?'Switched to India streaming apps':'Switched to US streaming apps');return}
+ if(d&&d.f&&d.f!='fair'){if($('flt'))FOPEN=$('flt').open;S.f[d.f]=t.type=='checkbox'?(t.checked?1:0):['rt','imdb','rtm'].includes(d.f)?+t.value:t.value;DECK=null;
+  if(S.view=='tonight'){renderResults();save()}else render()}});
+// taste-swipe (onboarding) gestures
+let sx=0,sy=0;
+document.addEventListener('pointerdown',e=>{if(e.target.closest('#obcard')&&!e.target.closest('button')){sx=e.clientX;sy=e.clientY}else sx=sy=0;
+ const c=e.target.closest('#swtop');if(c&&!e.target.closest('a,button')){DRAG={x:e.clientX,y:e.clientY,el:c,dx:0,dy:0};c.style.transition='none';try{c.setPointerCapture(e.pointerId)}catch(_){}}});
+document.addEventListener('pointermove',e=>{if(!DRAG)return;const dx=e.clientX-DRAG.x,dy=e.clientY-DRAG.y;DRAG.dx=dx;DRAG.dy=dy;const el=DRAG.el;
+ el.style.transform=`translate(${dx}px,${dy}px) rotate(${dx/16}deg)`;const q=s=>el.querySelector(s);const up=dy<0&&Math.abs(dy)>Math.abs(dx);
+ q('.stamp.l').style.opacity=up?0:Math.max(0,Math.min(1,dx/110));q('.stamp.n').style.opacity=up?0:Math.max(0,Math.min(1,-dx/110));q('.stamp.s').style.opacity=up?Math.min(1,-dy/120):0});
+function endDrag(){if(!DRAG)return;const {dx,dy,el}=DRAG;DRAG=null;
+ if(dx>110&&Math.abs(dx)>=Math.abs(dy))fly('1');else if(dx<-110&&Math.abs(dx)>=Math.abs(dy))fly('-1');else if(dy<-120)fly('s');
+ else{el.style.transition='transform .25s';el.style.transform='';el.querySelectorAll('.stamp').forEach(s=>s.style.opacity=0)}}
+document.addEventListener('pointerup',e=>{if(DRAG)return endDrag();if(!sx||S.view!='ob')return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=sy=0;
+ if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy))act('ob1','ob1',dx>0?'l':'d');else if(dy<-70)act('ob1','ob1','u')});
+document.addEventListener('pointercancel',endDrag);
+document.addEventListener('keydown',e=>{if(e.key=='Escape'){const h=$('help');if(h){h.remove();return}const m=$('match');if(m){m.remove();render();return}}if(S.view!='swipe'||$('match')||$('help'))return;const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;
+ if(e.key=='ArrowRight'){e.preventDefault();fly('1')}else if(e.key=='ArrowLeft'){e.preventDefault();fly('-1')}else if(e.key=='ArrowUp'){e.preventDefault();fly('s')}});
+// open via shared link
+try{if(location.hash.indexOf('WT1.')>=0){const r=importText(location.hash);if(r.n){S.view='group';toast(`Added ${r.n} from shared link`)}history.replaceState(null,'',location.href.split('#')[0])}}catch(e){}
+if(S.view=='ob'||(S.view=='edit'&&!mem(S.ed)))S.view='group';
+render();
+</script></body></html>

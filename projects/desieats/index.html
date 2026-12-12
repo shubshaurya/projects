@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DesiEats - Find real Indian food near you</title>
+<meta name="claude:search" content="An Indian restaurant finder for the Lansing, Ann Arbor and Detroit areas of Michigan. You browse restaurants by area, filter by regional cuisine and diet, search for a dish, view them on a map, save favorites and write reviews rated for authenticity. Warm mobile app layout with a bottom navigation bar, like a local food guide.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--sf:#E8731A;--sf2:#C85A0A;--mar:#8E2A1B;--cream:#FFF8EE;--card:#fff;--ink:#2B1B12;--mut:#7a665a;--grn:#2E8B57;--line:#f0e1cf}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--cream);color:var(--ink)}
+header{background:linear-gradient(135deg,var(--mar),var(--sf));color:#fff;padding:12px 16px 14px;position:sticky;top:0;z-index:5;box-shadow:0 2px 10px #0003}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:960px;margin:auto}
+.logo{font-size:22px;font-weight:800;letter-spacing:-.5px}.logo span{color:#FFD58A}
+.hr{display:flex;gap:8px;align-items:center}
+select{border:0;border-radius:20px;padding:8px 12px;font-size:14px;font-weight:600;background:#fff;color:var(--mar)}
+.cartb{background:#fff3;border:0;color:#fff;border-radius:20px;padding:8px 12px;font-weight:700}
+.search{max-width:960px;margin:10px auto 0;display:flex;gap:8px}
+.search input{flex:1;border:0;border-radius:24px;padding:12px 16px;font-size:15px;outline:none;min-width:0}
+button{font:inherit;cursor:pointer}
+.crave{background:#FFD58A;color:var(--mar);border:0;border-radius:24px;padding:0 16px;font-weight:700;white-space:nowrap}
+main{max-width:960px;margin:auto;padding:12px 14px 90px}
+.banner{background:#fff;border:1px dashed var(--sf);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--mut);display:flex;gap:10px;align-items:flex-start;margin-bottom:12px}
+.banner b{color:var(--sf2)}.banner button{margin-left:auto;border:0;background:none;font-size:18px;color:var(--mut)}
+.filters{background:#fff;border-radius:14px;padding:10px 12px;margin-bottom:12px;border:1px solid var(--line)}
+.frow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:5px 0}
+.frow>label{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--mut);width:62px}
+.chip{border:1px solid var(--line);background:var(--cream);border-radius:16px;padding:5px 11px;font-size:13px;color:var(--ink)}
+.chip.on{background:var(--sf);color:#fff;border-color:var(--sf)}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin:6px 2px 10px}
+.meta select,.sel{background:#fff;border:1px solid var(--line);color:var(--ink);font-size:13px;padding:5px 8px}
+.seg{display:flex;background:#f0e1cf;border-radius:12px;padding3px;padding:3px;margin:0 0 12px}
+.seg button{flex:1;border:0;background:none;padding:8px 4px;border-radius:10px;font-weight:700;font-size:13px;color:var(--mut)}
+.seg button.on{background:#fff;color:var(--mar);box-shadow:0 1px 4px #0002}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.card{background:var(--card);border-radius:16px;overflow:hidden;border:1px solid var(--line);cursor:pointer;transition:.15s;position:relative}
+.card:hover{transform:translateY(-2px);box-shadow:0 6px 18px #8e2a1b22}
+.hero{height:70px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;color:#fff;font-size:34px}
+.feat{position:absolute;top:8px;right:46px;background:#FFD58A;color:var(--mar);font-size:10px;font-weight:800;padding:3px 7px;border-radius:10px}
+.feat.pr{background:#2B1B12;color:#FFD58A}
+.heart{position:absolute;top:6px;right:8px;background:#fff;border:0;border-radius:50%;width:30px;height:30px;font-size:15px;line-height:1}
+.cb{padding:10px 14px 12px}.cb h3{margin:0;font-size:17px}.sub{font-size:12.5px;color:var(--mut);margin:2px 0 8px}
+.scores{display:flex;gap:8px}.sc{flex:1;border-radius:10px;padding:6px 8px;text-align:center;font-size:11px;color:var(--mut)}
+.sc b{display:block;font-size:18px;color:var(--ink)}.sc.au{background:#fff1de}.sc.au b{color:var(--sf2)}.sc.gn{background:#f1f1ee}
+.tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}.tag{font-size:11px;padding:2px 7px;border-radius:9px;background:#f4ecdf}
+.tag.v{background:#e0f3e8;color:var(--grn)}.tag.h{background:#e4effa;color:#2a5f9e}.tag.j{background:#f4e6fa;color:#7a3b9a}
+.dm{margin-top:8px;font-size:13px;background:#fff6e0;border-radius:8px;padding:5px 8px}
+.empty{text-align:center;color:var(--mut);padding:40px 10px}.empty .big{font-size:44px}
+.ov{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:20}
+.ov.show{display:flex}
+.sheet{background:var(--cream);width:100%;max-width:620px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;animation:up .25s}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.sh{padding:18px;color:#fff;position:relative}.sh h2{margin:0;padding-right:36px}.x{position:absolute;right:12px;top:10px;background:#fff3;color:#fff;border:0;border-radius:50%;width:32px;height:32px;font-size:16px}
+.sb{padding:14px 18px 22px}
+.dish{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px;gap:8px}
+.dish small{color:var(--mut);display:block}.vd{display:inline-block;width:10px;height:10px;border:1.5px solid var(--grn);margin-right:6px;position:relative;vertical-align:middle}
+.vd:after{content:"";position:absolute;inset:2px;background:var(--grn);border-radius:50%}.vd.nv{border-color:#b23a2a}.vd.nv:after{background:#b23a2a}
+.add{border:1px solid var(--sf);background:#fff;color:var(--sf2);border-radius:8px;padding:3px 10px;font-weight:700}
+.acts{display:flex;gap:10px;margin-top:14px}.btn{flex:1;border:0;border-radius:12px;padding:13px;font-weight:700;font-size:15px}
+.btn.p{background:var(--sf);color:#fff}.btn.s{background:#fff;color:var(--mar);border:2px solid var(--mar)}.btn.sm{padding:8px;font-size:13px}
+.form{display:grid;gap:10px;margin-top:10px}.form select,.form input,.form textarea,.inp{border:1px solid var(--line);background:#fff;padding:10px;font-size:15px;border-radius:10px;color:var(--ink);font-family:inherit;width:100%}
+.form label{font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;display:grid;gap:4px}
+.form label.ck{display:flex;gap:8px;align-items:center;text-transform:none;font-size:14px;color:var(--ink)}.form label.ck input{width:auto}
+.dp{display:flex;justify-content:space-between;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-weight:600}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:24px;font-size:14px;z-index:40;display:none;max-width:90%;text-align:center}
+.tiny{font-size:12px;color:var(--mut);margin-top:10px}
+footer{text-align:center;font-size:12px;color:var(--mut);padding:10px 14px 90px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;z-index:10;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;padding:8px 2px 7px;font-size:11px;color:var(--mut);display:grid;gap:2px;justify-items:center}
+nav button span{font-size:20px}nav button.on{color:var(--sf2);font-weight:700}
+.map{background:#f6ecd9;border-radius:16px;border:1px solid var(--line);width:100%;display:block;touch-action:manipulation}
+.pin{cursor:pointer}.pin:focus{outline:none}
+.mini{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:10px}
+.sec{margin:16px 0 8px;font-size:17px;font-weight:800}
+.crow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.qty{display:flex;align-items:center;gap:6px}.qty button{width:28px;height:28px;border-radius:50%;border:1px solid var(--sf);background:#fff;color:var(--sf2);font-weight:800}
+.sp{border:1px solid var(--line);background:#fff;border-radius:10px;padding:2px 8px;font-size:12px}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.plan{background:#fff;border:2px solid var(--line);border-radius:16px;padding:14px}.plan.hot{border-color:var(--sf)}.plan h3{margin:0}.plan .pr2{font-size:26px;font-weight:800;color:var(--sf2)}.plan ul{padding-left:18px;font-size:13px;color:var(--mut);margin:8px 0}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;font-size:12px;color:var(--mut)}.stat b{display:block;font-size:22px;color:var(--ink)}
+.bars{display:flex;align-items:flex-end;gap:6px;height:80px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px}.bars i{flex:1;background:var(--sf);border-radius:4px 4px 0 0;display:block}
+.rv{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:8px;font-size:13px}
+.demo{background:#fff6e0;border-radius:8px;padding:6px 10px;font-size:12px;color:var(--sf2);margin-top:8px}
+@media(min-width:640px){.ov{align-items:center}.sheet{border-radius:20px}}
+</style></head><body>
+<header><div class="top"><div class="logo">Desi<span>Eats</span> 🍛</div>
+<div class="hr"><button class="cartb" data-a="cart" id="cartb">🛒 0</button><select id="city" aria-label="City"></select></div></div>
+<div class="search" id="searchbar"><input id="q" placeholder="Search dish or place: dosa, vada pav, biryani..." autocomplete="off"><button class="crave" id="crave">🎲 Craving</button></div></header>
+<div style="background:#FFF3D6;padding:8px 14px;font-size:13px">Listings from public web sources, Dec 2026; verify hours before visiting.</div><main id="view"></main>
+<footer>Listings from public web sources, Dec 2026; verify hours before visiting. Restaurant names/addresses are real; ratings start unrated ("New") and come only from DesiEats users. Cuisine tags and veg/halal status are unverified; menus are typical dishes, check the restaurant's own menu. Demo cart: no real orders or payments. Authenticity score = ratings from Indian-origin diners; General = all diners.</footer>
+<nav id="nav"></nav>
+<div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+"use strict";
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+var CUIS=["North Indian","South Indian","Gujarati","Hyderabadi","Indo-Chinese","Street Food"];
+var ICON={"North Indian":"🍗","South Indian":"🥞","Gujarati":"🥘","Hyderabadi":"🍚","Indo-Chinese":"🍜","Street Food":"🥙"};
+var COL={"North Indian":"#B8431E","South Indian":"#2E7D5B","Gujarati":"#C98A0B","Hyderabadi":"#7A2E5C","Indo-Chinese":"#C0392B","Street Food":"#D9631A"};
+var ST={"North Indian":["Punjab","Delhi"],"South Indian":["Tamil Nadu","Kerala","Karnataka"],"Gujarati":["Gujarat"],"Hyderabadi":["Telangana"],"Indo-Chinese":["West Bengal"],"Street Food":["Maharashtra","Delhi"]};
+var FEST={Diwali:["Mithai Gift Box",18,"🪔","Festival of lights sweets box"],Holi:["Thandai & Gujiya Set",9,"🎨","Spiced milk drink with stuffed sweet"],Eid:["Sheer Khurma Feast",22,"🌙","Vermicelli dessert and biryani platter"]};
+var HOODS={"Lansing area, MI":[["East Lansing",60,40],["Okemos",75,65],["Lansing",30,55],["Hagadorn corridor",65,30]],
+"Ann Arbor / Ypsilanti, MI":[["Downtown Ann Arbor",40,40],["Plymouth Rd",65,25],["Washtenaw Rd",70,65],["Ypsilanti",30,75]],
+"Detroit metro, MI":[["Troy",60,25],["Novi",20,35],["Canton",15,70],["Farmington Hills",35,45],["Sterling Heights",80,40]]};
+var GRON={"Lansing area, MI":["Local Indian grocer (sample)"],"Ann Arbor / Ypsilanti, MI":["Local Indian grocer (sample)"],"Detroit metro, MI":["Local Indian grocer (sample)"]};
+var GFEAT=["Fresh curry leaves","Frozen parathas","Mithai counter","Halal meat counter","Puja items","Fresh paneer","Regional spices","Fresh chaat chutneys"];
+var MENU={
+"North Indian":[["Butter Chicken",17,0,1,"Tomato-cream gravy, charred chicken"],["Dal Makhani",14,1,1,"Overnight black lentils, butter"],["Paneer Tikka",15,1,2,"Tandoor-grilled cottage cheese"],["Chole Bhature",13,1,2,"Spiced chickpeas, fried bread"],["Garlic Naan",4,1,1,"Fresh from the tandoor"],["Lamb Rogan Josh",19,0,2,"Kashmiri chili, slow braised"]],
+"South Indian":[["Masala Dosa",12,1,1,"Crisp fermented crepe, potato filling"],["Idli Sambar",9,1,1,"Steamed rice cakes, lentil stew"],["Medu Vada",8,1,1,"Crisp urad dal doughnuts"],["Chettinad Chicken",17,0,3,"Black pepper and roasted spices"],["Filter Coffee",4,1,1,"Decoction coffee in davara"],["Rava Uttapam",11,1,1,"Thick savory pancake"]],
+"Gujarati":[["Dhokla",8,1,1,"Steamed chickpea-flour cake"],["Undhiyu",15,1,2,"Winter vegetable medley"],["Thepla & Chundo",9,1,1,"Fenugreek flatbread, sweet pickle"],["Gujarati Thali",21,1,1,"Unlimited, 10+ items"],["Khandvi",9,1,1,"Delicate gram flour rolls"],["Farsan Plate",10,1,1,"Assorted snacks"]],
+"Hyderabadi":[["Dum Biryani (Chicken)",18,0,3,"Sealed-pot, saffron, kachchi style"],["Veg Dum Biryani",15,1,2,"Garden vegetables, mint"],["Haleem",14,0,2,"Slow-cooked wheat and meat"],["Mirchi ka Salan",12,1,3,"Peanut-sesame chili curry"],["Double ka Meetha",8,1,1,"Bread pudding with saffron milk"],["Mutton Biryani",21,0,3,"Bone-in goat, aged basmati"]],
+"Indo-Chinese":[["Gobi Manchurian",13,1,2,"Crisp cauliflower, soy-garlic"],["Chilli Chicken",16,0,3,"Wok-tossed with peppers"],["Hakka Noodles",13,1,2,"Wok-fired, cabbage and carrot"],["Schezwan Fried Rice",14,1,3,"Fiery red chili sauce"],["Paneer Chilli",14,1,3,"Dry or gravy"],["Manchow Soup",8,1,2,"Crispy noodle topped"]],
+"Street Food":[["Vada Pav",7,1,2,"Mumbai's potato slider"],["Pav Bhaji",12,1,2,"Buttery mashed veg curry, pav"],["Pani Puri",9,1,2,"Crisp shells, spiced water"],["Sev Puri",9,1,1,"Chutney-topped crisps"],["Kathi Roll",11,0,2,"Egg paratha, kebab wrap"],["Dahi Puri",9,1,1,"Yogurt and tamarind"]]};
+var REAL={"Lansing area, MI":[["Sindhu Indian Cuisine","4790 Hagadorn Rd, East Lansing","East Lansing","North Indian"],["Swagath Indian Cuisine","1060 Trowbridge Rd, East Lansing","East Lansing","Indo-Chinese"],["Sree Saffron","4750 Hagadorn Rd #60, East Lansing","Hagadorn corridor","Hyderabadi"],["Curry House Indian & Nepali Cuisine","930 Trowbridge Rd, East Lansing","East Lansing","North Indian"],["Persis Indian Grill","3536 Meridian Crossing Dr #200, Okemos","Okemos","North Indian"],["Paradise Biryani Pointe","4760 Marsh Rd, Okemos","Okemos","Hyderabadi"],["Southern Spice Indian Cuisine","4760 Marsh Rd, Okemos","Okemos","South Indian"],["Grains Indian Cuisine","1601 S Waverly Rd, Lansing","Lansing","North Indian"]],
+"Ann Arbor / Ypsilanti, MI":[["Cardamom","1739 Plymouth Rd, Ann Arbor","Plymouth Rd","North Indian"],["Taste of India Suvai","217 S State St, Ann Arbor","Downtown Ann Arbor","South Indian"],["Shalimar Restaurant","307 S Main St, Ann Arbor","Downtown Ann Arbor","North Indian"],["Madras Masala","328 Maynard St, Ann Arbor (address conflicts across sources)","Downtown Ann Arbor","South Indian"],["Nirmal Indian Cuisine","2874 Washtenaw Rd, Ypsilanti","Washtenaw Rd","North Indian"],["Earthen Jar","311 S 5th Ave, Ann Arbor","Downtown Ann Arbor","North Indian"],["Madras Masala Express","1143 Broadway St, Ann Arbor","Downtown Ann Arbor","South Indian"]],
+"Detroit metro, MI":[["Priya (Troy)","72 W Maple Rd, Troy","Troy","North Indian"],["Ashoka Indian Cuisine (Troy)","3642 Rochester Rd, Troy","Troy","North Indian"],["NeeHee's Indian","45656 Ford Rd, Canton","Canton","Street Food"],["Ashoka Indian Cuisine (Canton)","2100 Haggerty Rd, Canton","Canton","North Indian"],["Priya (Farmington Hills)","36600 Grand River Ave, Farmington Hills","Farmington Hills","North Indian"],["Deshi Kitchen Indian Cuisine","43095 Hayes Rd, Sterling Heights","Sterling Heights","North Indian"],["Bombay Cafe","25750 Novi Rd Ste 101A, Novi","Novi","North Indian"],["Honest Indian Vegetarian Restaurant","7664 N Canton Center Rd, Canton","Canton","South Indian"],["Namaste Flavours","44954 Ford Rd, Canton","Canton","North Indian"],["Tandoori Corner","6575 N Canton Center Rd, Canton","Canton","North Indian"],["Bombay Grille","29200 Orchard Lake Rd, Farmington Hills","Farmington Hills","North Indian"],["Deccan Bawarchi","24234 Orchard Lake Rd, Farmington Hills","Farmington Hills","Hyderabadi"],["Udipi","29210 Orchard Lake Rd, Farmington Hills","Farmington Hills","South Indian"]]};
+var CITIES={};Object.keys(REAL).forEach(function(c){CITIES[c]=REAL[c].map(function(a){return a[0]})});
+function rng(s){return function(){s=(s*1664525+1013904223)%4294967296;return s/4294967296}}
+function hash(s){var h=7;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%1000003;return h}
+var DB={},ALL={},GRO={};
+Object.keys(CITIES).forEach(function(city,ci){
+ var r=rng(77+ci*131);
+ DB[city]=REAL[city].map(function(a,i){
+  var cu=a[3],name=a[0];
+  var dishes=MENU[cu].slice(0,5).map(function(d){return{n:d[0],p:d[1],v:d[2],s:d[3],b:d[4]+" (typical dish)"}});
+  var spice=2,hd=HOODS[city].filter(function(h){return h[0]===a[2]})[0]||HOODS[city][0];
+  var x=Math.max(6,Math.min(94,hd[1]+(r()-.5)*14)),y=Math.max(6,Math.min(94,hd[2]+(r()-.5)*14));
+  var o={id:city+i,city:city,name:name,cu:cu,dishes:dishes,veg:/^(Honest Indian Vegetarian|Udipi)/.test(name),halal:false,jain:false,au:0,gen:0,spice:spice,price:2,x:x,y:y,hood:hd[0],seedFeat:false,rev:0,hrs:"Check restaurant for hours",addr:a[1],
+   state:ST[cu][0],fest:"Diwali",thali:null};
+  ALL[o.id]=o;return o;
+ });
+ GRO[city]=GRON[city].map(function(n,i){var hd=HOODS[city][i%4];return{id:"g"+city+i,name:n,hood:hd[0],x:hd[1],y:hd[2],hrs:"Check for hours",f:[GFEAT[0],GFEAT[1],GFEAT[2]]}});
+});
+// ---- persistence
+var KEY="desieats_v2",P;
+try{P=JSON.parse(localStorage.getItem(KEY))}catch(e){P=null}
+if(!P||typeof P!=="object")P={};
+P.users=P.users||{};P.reviews=P.reviews||{};P.owned=P.owned||[];P.plans=P.plans||{};P.cur=P.cur||null;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}}
+P.owned.forEach(function(o){ALL[o.id]=o;if(!DB[o.city])DB[o.city]=[];DB[o.city].push(o)});
+function U(){return P.cur&&P.users[P.cur]?P.users[P.cur]:null}
+var S={tab:"explore",city:"Lansing area, MI",q:"",cu:null,diet:null,spice:null,price:null,sort:"dist",hood:0,mode:"list",dtab:"fest",fest:"Diwali",state:null,mtab:"fav",otab:"dash",selR:null,tip:15,pin:null};
+var cart={rid:null,items:[],note:""};
+function plan(r){return P.plans[r.id]||(r.seedFeat?"featured":"free")}
+function rank(r){var p=plan(r);return p==="premium"?2:p==="featured"?1:0}
+function sc(r){var R=P.reviews[r.id]||[],n=R.length,tot=r.rev+n;if(!tot)return{au:0,gen:0,n:0,rev:0};
+ var sa=0,so=0;R.forEach(function(v){sa+=v.au;so+=v.ov});return{au:(r.au*r.rev+sa)/tot,gen:(r.gen*r.rev+so)/tot,n:n,rev:tot}}
+function fm(v){return v>0?v.toFixed(1):"New"}
+function dist(o){var h=HOODS[S.city][S.hood];return +(Math.hypot(o.x-h[1],o.y-h[2])*0.1).toFixed(1)}
+function money(n){return "$"+n.toFixed(2)}
+var toastT;function toast(m){var t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toastT);toastT=setTimeout(function(){t.style.display="none"},2800)}
+function open(html){$("sheet").innerHTML=html;$("ov").classList.add("show")}
+function close(){$("ov").classList.remove("show")}
+function head(r,extra){var d=dist(r);return '<div class="sh" style="background:linear-gradient(120deg,'+COL[r.cu]+',#e8a14a)"><button class="x" data-a="close" aria-label="Close">✕</button><h2>'+ICON[r.cu]+' '+esc(r.name)+'</h2><div style="opacity:.9;font-size:13px">'+esc(r.addr)+' · '+esc(r.hood)+' · '+r.hrs+' · '+d+' mi</div>'+(extra||'')+'</div>'}
+function empty(ic,t,s){return '<div class="empty"><div class="big">'+ic+'</div><b>'+t+'</b><div style="margin-top:4px">'+(s||"")+'</div></div>'}
+function seg(key,opts){return '<div class="seg">'+opts.map(function(o){return '<button class="'+(S[key]===o[0]?'on':'')+'" data-sg="'+key+'" data-v="'+o[0]+'">'+o[1]+'</button>'}).join('')+'</div>'}
+// ---- explore
+function chips(label,key,opts){return '<div class="frow"><label>'+label+'</label>'+opts.map(function(o){return '<button class="chip'+(S[key]===o[0]?' on':'')+'" data-k="'+key+'" data-v="'+o[0]+'">'+o[1]+'</button>'}).join('')+'</div>'}
+function tokens(){return S.q.toLowerCase().trim()}
+function match(r){
+ if(S.cu&&r.cu!==S.cu)return false;if(S.diet&&!r[S.diet])return false;if(S.spice&&r.spice!==S.spice)return false;if(S.price&&r.price!==S.price)return false;
+ var q=tokens();if(q){var dm=r.dishes.some(function(d){return d.n.toLowerCase().indexOf(q)>-1});if(!dm&&r.name.toLowerCase().indexOf(q)<0&&r.cu.toLowerCase().indexOf(q)<0)return false}
+ return true}
+function dishHit(r){var q=tokens();if(!q)return null;for(var i=0;i<r.dishes.length;i++)if(r.dishes[i].n.toLowerCase().indexOf(q)>-1)return r.dishes[i];return null}
+function tagsOf(r){var t=['<span class="tag">'+r.cu+'</span>','<span class="tag">'+"$".repeat(r.price)+'</span>','<span class="tag">'+"🌶".repeat(r.spice)+'</span>'];
+ if(r.veg)t.push('<span class="tag v">Pure Veg</span>');if(r.halal)t.push('<span class="tag h">Halal</span>');if(r.jain)t.push('<span class="tag j">Jain options</span>');return t.join('')}
+function isFav(r){var u=U();return u&&u.fav.indexOf(r.id)>-1}
+function card(r,extra){var h=dishHit(r),s=sc(r),p=plan(r);
+ return '<div class="card" data-id="'+r.id+'">'+(p==="premium"?'<span class="feat pr">👑 PREMIUM</span>':p==="featured"?'<span class="feat">⭐ FEATURED</span>':'')+
+ '<button class="heart" data-a="fav" data-id="'+r.id+'" aria-label="Favorite">'+(isFav(r)?'❤️':'🤍')+'</button>'+
+ '<div class="hero" style="background:linear-gradient(120deg,'+COL[r.cu]+',#e8a14a)"><span>'+ICON[r.cu]+'</span><span style="font-size:13px;opacity:.9">'+dist(r)+' mi from '+esc(HOODS[S.city][S.hood][0])+'</span></div>'+
+ '<div class="cb"><h3>'+esc(r.name)+'</h3><div class="sub">'+esc(r.addr)+' · '+s.rev+' reviews</div>'+
+ '<div class="scores"><div class="sc au"><b>'+fm(s.au)+'</b>Authenticity (Indian diners)</div><div class="sc gn"><b>'+fm(s.gen)+'</b>Overall rating</div></div>'+
+ (h?'<div class="dm">Get <b>'+h.n+'</b> here - $'+h.p+'</div>':'')+(extra||'')+'<div class="tags">'+tagsOf(r)+'</div></div></div>'}
+function sorted(list){return list.sort(function(a,b){if(rank(a)!==rank(b))return rank(b)-rank(a);var x=sc(a),y=sc(b);
+ if(S.sort==="gen")return y.gen-x.gen;if(S.sort==="dist")return dist(a)-dist(b);if(S.sort==="price")return a.price-b.price;return y.au-x.au})}
+function mapSvg(list,groc){
+ var hd=HOODS[S.city][S.hood],s='<svg class="map" viewBox="0 0 100 100" role="img" aria-label="City map" preserveAspectRatio="xMidYMid meet" style="aspect-ratio:1/1;max-height:70vh">'+
+ '<rect width="100" height="100" fill="#f6ecd9"/><path d="M0 62 C25 50 40 80 65 66 S92 55 100 62 L100 72 C92 66 75 80 62 77 S25 62 0 74Z" fill="#cfe6f2"/>'+
+ '<rect x="38" y="8" width="20" height="14" rx="3" fill="#d8ecc8"/><path d="M0 30H100M0 50H100M25 0V100M60 0V100M85 0V100" stroke="#fff" stroke-width="2.2" fill="none"/><path d="M0 85L100 15" stroke="#f1d9a8" stroke-width="2.5"/>';
+ HOODS[S.city].forEach(function(h,i){s+='<text x="'+h[1]+'" y="'+(h[2]+13)+'" font-size="3.2" text-anchor="middle" fill="#8a7767" font-weight="700">'+esc(h[0].toUpperCase())+'</text>'});
+ list.forEach(function(r){var on=S.pin===r.id,p=plan(r)!=="free";
+  s+='<g class="pin" tabindex="0" data-pin="'+r.id+'"><circle cx="'+r.x+'" cy="'+r.y+'" r="'+(on?4.6:3.4)+'" fill="'+COL[r.cu]+'" stroke="'+(p?'#FFD58A':'#fff')+'" stroke-width="'+(p?1.3:.9)+'"/><text x="'+r.x+'" y="'+(r.y+1.3)+'" font-size="3.4" text-anchor="middle" pointer-events="none">'+ICON[r.cu]+'</text></g>'});
+ (groc||[]).forEach(function(g){s+='<g class="pin" data-gpin="'+g.id+'"><rect x="'+(g.x-2.5)+'" y="'+(g.y-2.5)+'" width="5" height="5" rx="1" fill="#2E8B57" stroke="#fff" stroke-width=".8"/><text x="'+g.x+'" y="'+(g.y+1.3)+'" font-size="3.2" text-anchor="middle" pointer-events="none">🛒</text></g>'});
+ s+='<circle cx="'+hd[1]+'" cy="'+hd[2]+'" r="2.2" fill="#2563eb" stroke="#fff" stroke-width="1"/><circle cx="'+hd[1]+'" cy="'+hd[2]+'" r="5" fill="none" stroke="#2563eb" stroke-width=".4"/></svg>';return s}
+function vExplore(){
+ var list=sorted((DB[S.city]||[]).filter(match));
+ var hopts=HOODS[S.city].map(function(h,i){return '<option value="'+i+'"'+(i===S.hood?' selected':'')+'>'+h[0]+'</option>'}).join('');
+ var h='<div class="banner" id="banner"><div>💼 <b>For restaurants:</b> Featured listings from <b>$49/mo</b> appear first. <a href="#" data-t="owner" style="color:var(--sf2)">Learn more</a>. <b>For you:</b> delivery partners may pay DesiEats an affiliate commission at no extra cost to you.</div><button data-a="hidebanner" aria-label="Dismiss">×</button></div>'+
+ '<div class="filters">'+chips("Cuisine","cu",CUIS.map(function(c){return[c,c]}))+chips("Diet","diet",[["veg","🟢 Veg"],["jain","Jain"],["halal","Halal"]])+chips("Spice","spice",[[1,"🌶 Mild"],[2,"🌶🌶 Medium"],[3,"🌶🌶🌶 Hot"]])+chips("Price","price",[[1,"$"],[2,"$$"],[3,"$$$"]])+'</div>'+
+ '<div class="seg"><button class="'+(S.mode==="list"?'on':'')+'" data-a="mode" data-m="list">☰ List</button><button class="'+(S.mode==="map"?'on':'')+'" data-a="mode" data-m="map">🗺 Map</button></div>'+
+ '<div class="meta"><span>'+list.length+' place'+(list.length===1?"":"s")+' in '+S.city+(tokens()?' for "'+esc(S.q)+'"':"")+'</span><span>📍 Near <select class="sel" id="hood">'+hopts+'</select> <select class="sel" id="sort"><option value="dist">Distance</option><option value="auth">Authenticity</option><option value="gen">Overall</option><option value="price">Price</option></select></span></div>';
+ if(S.hideBanner)h=h.replace(/<div class="banner"[\s\S]*?<\/button><\/div>/,'');
+ if(S.mode==="map"){var sel=S.pin&&ALL[S.pin];h+=mapSvg(list)+'<div class="tiny">Blue dot = '+esc(HOODS[S.city][S.hood][0])+'. Tap a pin. Gold ring = featured/premium. Approximate pin positions.</div>'+(sel?'<div class="mini"><b>'+esc(sel.name)+'</b> · '+sel.cu+' · '+dist(sel)+' mi · Auth '+fm(sc(sel).au)+'<div class="acts" style="margin-top:8px"><button class="btn p sm" data-a="view" data-id="'+sel.id+'">View menu</button></div></div>':'')}
+ else h+='<div class="grid">'+(list.length?list.map(function(r){return card(r)}).join(''):empty("🍽","No matches","Try clearing a filter or search.")) +'</div>';
+ return h}
+// ---- discover
+function vDiscover(){
+ var L=DB[S.city]||[],h=seg("dtab",[["fest","🪔 Festivals"],["home","🏡 Taste of home"],["thali","🍱 Lunch thali"]]);
+ if(S.dtab==="fest"){h+='<div class="frow">'+Object.keys(FEST).map(function(f){return '<button class="chip'+(S.fest===f?' on':'')+'" data-a="fest" data-v="'+f+'">'+FEST[f][2]+' '+f+'</button>'}).join('')+'</div>';
+  var f=FEST[S.fest],l=sorted(L.filter(function(r){return r.fest===S.fest}));
+  h+='<div class="tiny" style="margin:0 0 10px">'+f[3]+'. Specials shown are demo offers.</div><div class="grid">'+(l.length?l.map(function(r){return card(r,'<div class="dm">'+f[2]+' <b>'+S.fest+' special:</b> '+f[0]+' - $'+f[1]+'</div>')}).join(''):'')+'</div>'+(l.length?'':empty("🪔","No "+S.fest+" specials here yet","Check another festival."))}
+ else if(S.dtab==="home"){var sts=[];L.forEach(function(r){if(sts.indexOf(r.state)<0)sts.push(r.state)});sts.sort();
+  h+='<div class="frow"><button class="chip'+(!S.state?' on':'')+'" data-a="state" data-v="">All</button>'+sts.map(function(s){return '<button class="chip'+(S.state===s?' on':'')+'" data-a="state" data-v="'+s+'">'+s+'</button>'}).join('')+'</div>';
+  var l=sorted(L.filter(function(r){return!S.state||r.state===S.state}));
+  h+='<div class="grid">'+l.map(function(r){return card(r,'<div class="dm">🏡 Taste of <b>'+r.state+'</b></div>')}).join('')+'</div>'+(l.length?'':empty("🏡","No restaurants for that state in this city","Pick another state."))}
+ else{var l=sorted(L.filter(function(r){return r.thali}));
+  h+='<div class="tiny" style="margin:0 0 10px">Lunch deals, 11am to 3pm weekdays (demo prices).</div><div class="grid">'+l.map(function(r){return card(r,'<div class="dm">🍱 <b>Lunch thali $'+r.thali.p+'</b><br><small>'+r.thali.t+'</small></div>')}).join('')+'</div>'}
+ return h}
+function vGroc(){var hd=HOODS[S.city][S.hood],l=GRO[S.city].map(function(g){return{g:g,d:+(Math.hypot(g.x-hd[1],g.y-hd[2])*0.1).toFixed(1)}}).sort(function(a,b){return a.d-b.d});
+ return '<div class="sec" style="margin-top:0">🛒 Indian grocers in '+S.city+'</div><div class="tiny" style="margin:0 0 8px">Distance from '+esc(hd[0])+'. Fictional stores.</div>'+mapSvg([],GRO[S.city])+'<div class="grid" style="margin-top:12px">'+l.map(function(o){return '<div class="card" style="cursor:default"><div class="cb"><h3>'+esc(o.g.name)+'</h3><div class="sub">'+o.g.hood+' · '+o.d+' mi · '+o.g.hrs+'</div><div class="tags">'+o.g.f.map(function(x){return '<span class="tag">'+x+'</span>'}).join('')+'</div></div></div>'}).join('')+'</div>'}
+// ---- account
+function loginForm(msg){return '<div class="sb"><h3 style="margin-top:0">Sign up or log in</h3><div class="tiny" style="margin:0 0 8px">'+(msg||"Accounts are stored only in this browser. No password needed.")+'</div><div class="form"><label>Display name<input id="uname" maxlength="24" placeholder="e.g. Priya" autocomplete="off"></label></div><div class="acts"><button class="btn s" data-a="login">Log in</button><button class="btn p" data-a="signup">Sign up</button></div></div>'}
+function needLogin(m){open('<div class="sh" style="background:var(--mar)"><button class="x" data-a="close">✕</button><h2>Account</h2></div>'+loginForm(m));return false}
+function vMe(){var u=U();if(!u)return '<div style="background:#fff;border-radius:16px;border:1px solid var(--line);margin-top:6px">'+loginForm()+'</div>';
+ var h='<div class="meta" style="margin-top:0"><span style="font-size:17px;color:var(--ink)"><b>👋 Hi, '+esc(P.cur)+'</b></span><button class="btn s sm" style="flex:none;padding:6px 12px" data-a="logout">Log out</button></div>'+seg("mtab",[["fav","❤️ Favorites"],["been","✅ Been there"],["orders","🧾 Orders"],["rev","✍️ Reviews"]]);
+ var ids=S.mtab==="fav"?u.fav:u.been;
+ if(S.mtab==="fav"||S.mtab==="been"){var l=ids.map(function(i){return ALL[i]}).filter(Boolean);
+  h+=l.length?'<div class="grid">'+l.map(function(r){return card(r)}).join('')+'</div>':empty(S.mtab==="fav"?"🤍":"📍",S.mtab==="fav"?"No favorites yet":"Nothing marked yet",S.mtab==="fav"?"Tap the heart on any restaurant.":"Mark places you've visited from the restaurant page.")}
+ else if(S.mtab==="orders"){h+=u.orders.length?u.orders.map(function(o){return '<div class="rv"><b>#'+o.id+' · '+esc(o.name)+'</b> <span style="float:right">'+money(o.total)+'</span><br>'+o.items.map(function(i){return i.q+'x '+esc(i.n)}).join(", ")+'<br><small style="color:var(--mut)">'+o.date+' · demo order, nothing was charged</small></div>'}).join(''):empty("🧾","No orders yet","Add dishes from a menu to place a demo order.")}
+ else{var rs=[];Object.keys(P.reviews).forEach(function(k){P.reviews[k].forEach(function(v){if(v.u===P.cur)rs.push([k,v])})});
+  h+=rs.length?rs.map(function(x){var r=ALL[x[0]];return '<div class="rv"><b>'+(r?esc(r.name):'')+'</b> · Auth '+x[1].au+'/5 · Overall '+x[1].ov+'/5<br>'+x[1].tags.map(function(t){return '<span class="tag">'+esc(t)+'</span> '}).join('')+esc(x[1].text)+'</div>'}).join(''):empty("✍️","No reviews yet","Open a restaurant and tap Write a review.")}
+ return h}
+// ---- owner
+function mine(){return P.owned.filter(function(o){return o.owner===P.cur})}
+function stats(r){var g=rng(hash(r.id)),pl=plan(r),m=pl==="premium"?3:pl==="featured"?2:1,v=Math.floor((300+g()*400)*m),days=[];for(var i=0;i<7;i++)days.push(Math.floor(20+g()*80)*m);
+ var ord=0;Object.keys(P.users).forEach(function(k){P.users[k].orders.forEach(function(o){if(o.rid===r.id)ord++})});
+ return{v:v,c:Math.floor(v*(.12+g()*.1)),o:Math.floor(v*.03)+ord,days:days}}
+function planName(p){return p==="premium"?"Premium":p==="featured"?"Featured":"Free"}
+function vOwner(){var h=seg("otab",[["dash","📊 Dashboard"],["list","➕ List your restaurant"],["price","💳 Plans"]]);
+ if(!U())return h+'<div style="background:#fff;border-radius:16px;border:1px solid var(--line)">'+loginForm("Log in to list or manage a restaurant.")+'</div>';
+ var m=mine();if(!S.selR||!ALL[S.selR]||ALL[S.selR].owner!==P.cur)S.selR=m.length?m[0].id:null;
+ var sel=S.selR&&ALL[S.selR];
+ var pick=m.length>1?'<select class="sel inp" id="selr" style="margin-bottom:10px">'+m.map(function(o){return '<option value="'+o.id+'"'+(o.id===S.selR?' selected':'')+'>'+esc(o.name)+'</option>'}).join('')+'</select>':'';
+ if(S.otab==="list"){
+  h+='<div class="form"><label>Restaurant name<input id="on" maxlength="40"></label><label>City<select id="oc">'+Object.keys(HOODS).map(function(c){return '<option'+(c===S.city?' selected':'')+'>'+c+'</option>'}).join('')+'</select></label><label>Cuisine<select id="ocu">'+CUIS.map(function(c){return '<option>'+c+'</option>'}).join('')+'</select></label><label>Street address<input id="oa" maxlength="50" placeholder="123 Main St"></label><label>Price<select id="op"><option value="1">$</option><option value="2" selected>$$</option><option value="3">$$$</option></select></label><label class="ck"><input type="checkbox" id="ov1"> Pure vegetarian</label><label class="ck"><input type="checkbox" id="oh"> Halal</label><label class="ck"><input type="checkbox" id="oj"> Jain options</label></div><div class="acts"><button class="btn p" data-a="addrest">Submit listing</button></div><div class="demo">Demo: listings are saved only in this browser. Free listings show a sample menu for your cuisine.</div>';return h}
+ if(!sel&&S.otab!=="price")return h+empty("🏪","No restaurants yet","List your restaurant to see views, clicks and orders.")+'<div class="acts"><button class="btn p" data-a="gotolist">List your restaurant</button></div>';
+ if(S.otab==="dash"){var s=stats(sel),mx=Math.max.apply(null,s.days);
+  h+=pick+'<div class="meta" style="margin-top:0"><b style="color:var(--ink);font-size:17px">'+esc(sel.name)+'</b><span class="tag">'+planName(plan(sel))+' plan</span></div><div class="stat"><div><b>'+s.v+'</b>Views (30d)</div><div><b>'+s.c+'</b>Clicks</div><div><b>'+s.o+'</b>Orders</div></div><div class="sec">Views, last 7 days</div><div class="bars">'+s.days.map(function(d){return '<i style="height:'+Math.round(d/mx*100)+'%" title="'+d+'"></i>'}).join('')+'</div><div class="demo">Stats are simulated for this demo.</div>'+(plan(sel)==="premium"?'':'<div class="acts"><button class="btn p" data-a="topricing">Upgrade for more views</button></div>')}
+ else{h+=pick+'<div class="plans"><div class="plan"><h3>Free</h3><div class="pr2">$0</div><ul><li>Basic listing</li><li>Reviews and map pin</li></ul>'+planBtn(sel,"free")+'</div><div class="plan hot"><h3>⭐ Featured</h3><div class="pr2">$49<small>/mo</small></div><ul><li>Featured badge</li><li>Shown above free listings</li><li>Festival and thali placement</li></ul>'+planBtn(sel,"featured")+'</div><div class="plan"><h3>👑 Premium</h3><div class="pr2">$99<small>/mo</small></div><ul><li>Everything in Featured</li><li>Always first in results</li><li>Gold map pin</li><li>Priority support</li></ul>'+planBtn(sel,"premium")+'</div></div><div class="demo">Demo only. No payment is collected and no card is requested.</div>'}
+ return h}
+function planBtn(sel,p){if(!sel)return '<button class="btn s sm" style="width:100%" data-a="gotolist">List a restaurant first</button>';var cur=plan(sel)===p;return '<button class="btn '+(cur?'s':'p')+' sm" style="width:100%" data-a="setplan" data-p="'+p+'"'+(cur?' disabled':'')+'>'+(cur?'Current plan':p==="free"?'Downgrade':'Choose '+planName(p))+'</button>'}
+// ---- views
+var TABS=[["explore","🔍","Explore"],["discover","✨","Discover"],["groc","🛒","Grocers"],["me","👤","Me"],["owner","🏪","Owners"]];
+function render(){
+ $("nav").innerHTML=TABS.map(function(t){return '<button data-t="'+t[0]+'" class="'+(S.tab===t[0]?'on':'')+'"><span>'+t[1]+'</span>'+t[2]+'</button>'}).join('');
+ $("searchbar").style.display=S.tab==="explore"?"flex":"none";
+ var n=cart.items.reduce(function(a,i){return a+i.q},0);$("cartb").textContent="🛒 "+n;
+ $("view").innerHTML=({explore:vExplore,discover:vDiscover,groc:vGroc,me:vMe,owner:vOwner})[S.tab]();
+ var so=$("sort");if(so)so.value=S.sort}
+// ---- detail / cart
+function detail(r){S.cur=r.id;var s=sc(r),u=U(),R=P.reviews[r.id]||[],been=u&&u.been.indexOf(r.id)>-1;
+ var q=cart.rid===r.id?cart.items.reduce(function(a,i){return a+i.q},0):0;
+ open(head(r)+'<div class="sb"><div class="scores"><div class="sc au"><b>'+fm(s.au)+'</b>Authenticity (Indian diners)</div><div class="sc gn"><b>'+fm(s.gen)+'</b>Overall rating</div></div>'+
+ (s.au-s.gen>=0.5?'<div class="tiny">Indian diners rate this '+(s.au-s.gen).toFixed(1)+' higher than the general crowd: a sign of traditional flavors.</div>':'')+
+ '<div class="tags">'+tagsOf(r)+'<span class="tag">'+r.state+' roots</span></div><div class="acts" style="margin-top:10px"><button class="btn s sm" data-a="fav" data-id="'+r.id+'" data-d="1">'+(isFav(r)?'❤️ Saved':'🤍 Favorite')+'</button><button class="btn s sm" data-a="been" data-id="'+r.id+'">'+(been?'✅ Been there':'📍 Mark been there')+'</button></div>'+
+ '<h3 style="margin:16px 0 2px">Menu highlights</h3><div class="tiny">Typical dishes, check the restaurant\'s own menu.</div>'+
+ r.dishes.map(function(d,i){return '<div class="dish"><div><span class="vd'+(d.v?'':' nv')+'"></span><b>'+d.n+'</b> '+"🌶".repeat(d.s)+'<small>'+d.b+'</small></div><div style="white-space:nowrap">$'+d.p+' <button class="add" data-a="add" data-i="'+i+'">+</button></div></div>'}).join('')+
+ '<div class="acts"><button class="btn p" data-a="cart">View cart ('+q+')</button><button class="btn s" data-a="reserve">Reserve table</button></div>'+
+ '<div class="sec">Reviews ('+R.length+' new)</div>'+(R.length?R.slice().reverse().map(function(v){return '<div class="rv"><b>'+esc(v.u)+'</b> · Auth '+v.au+'/5 · Overall '+v.ov+'/5<br>'+v.tags.map(function(t){return '<span class="tag">'+esc(t)+'</span> '}).join('')+esc(v.text)+'</div>'}).join(''):'<div class="tiny">No reviews from DesiEats members yet.</div>')+
+ '<div class="acts"><button class="btn s" data-a="review">✍️ Write a review</button></div></div>')}
+function cartTotals(){var sub=cart.items.reduce(function(a,i){return a+i.p*i.q},0),tax=sub*0.08,tip=sub*S.tip/100;return{sub:sub,tax:tax,tip:tip,tot:sub+tax+tip}}
+var SPN=["","Mild","Medium","Hot"];
+function cartView(){var r=cart.rid&&ALL[cart.rid];
+ if(!r||!cart.items.length){open('<div class="sh" style="background:var(--mar)"><button class="x" data-a="close">✕</button><h2>🛒 Your cart</h2></div><div class="sb">'+empty("🛒","Your cart is empty","Open a restaurant and tap + on dishes.")+'</div>');return}
+ var t=cartTotals();
+ open(head(r)+'<div class="sb"><h3 style="margin-top:0">Checkout summary</h3>'+cart.items.map(function(it,i){return '<div class="crow"><div><b>'+esc(it.n)+'</b><br><button class="sp" data-a="spice" data-i="'+i+'">🌶 '+SPN[it.sp]+' (tap to change)</button></div><div class="qty"><button data-a="qty" data-i="'+i+'" data-d="-1" aria-label="Less">−</button><b>'+it.q+'</b><button data-a="qty" data-i="'+i+'" data-d="1" aria-label="More">+</button> <span style="width:54px;text-align:right">'+money(it.p*it.q)+'</span></div></div>'}).join('')+
+ '<div class="form"><label>Notes for the kitchen<textarea id="cnote" rows="2" maxlength="200" placeholder="No onions, extra chutney...">'+esc(cart.note)+'</textarea></label></div>'+
+ '<div class="frow" style="margin-top:10px"><label style="width:auto">Tip</label>'+[0,10,15,20].map(function(v){return '<button class="chip'+(S.tip===v?' on':'')+'" data-a="tip" data-v="'+v+'">'+v+'%</button>'}).join('')+'</div>'+
+ '<div class="crow"><span>Subtotal</span><span>'+money(t.sub)+'</span></div><div class="crow"><span>Tax (8%)</span><span>'+money(t.tax)+'</span></div><div class="crow"><span>Tip</span><span>'+money(t.tip)+'</span></div><div class="crow"><b>Total</b><b>'+money(t.tot)+'</b></div>'+
+ '<div class="demo">Demo only: no payment details are collected and no food will be made or delivered.</div><div class="acts"><button class="btn s" data-a="clearcart">Clear</button><button class="btn p" data-a="place">Place demo order</button></div></div>')}
+function reserveView(){var r=ALL[S.cur];
+ open(head(r)+'<div class="sb"><h3 style="margin-top:0">Reserve a table</h3><div class="form"><select id="rp"><option>2 guests</option><option>3 guests</option><option>4 guests</option><option>6 guests</option><option>8+ guests</option></select><input type="date" id="rd"><select id="rt"><option>6:00 PM</option><option>7:00 PM</option><option>7:30 PM</option><option>8:00 PM</option><option>9:00 PM</option></select></div><div class="acts"><button class="btn s" data-a="back">Back</button><button class="btn p" data-a="confirm">Confirm</button></div><div class="demo">Demo reservation, not sent to the restaurant.</div></div>');
+ var d=new Date();d.setDate(d.getDate()+1);$("rd").value=d.toISOString().slice(0,10)}
+function reviewView(){var r=ALL[S.cur];if(!U())return needLogin("Log in to write a review.");rtags=[];
+ var opt=function(id){return '<select id="'+id+'">'+[5,4,3,2,1].map(function(n){return '<option value="'+n+'">'+n+' / 5</option>'}).join('')+'</select>'};
+ open(head(r)+'<div class="sb"><h3 style="margin-top:0">Write a review</h3><div class="form"><label>Authenticity (does it taste like home?)'+opt("rau")+'</label><label>Overall'+opt("rov")+'</label></div><div class="frow" style="margin-top:10px">'+r.dishes.map(function(d){return '<button class="chip" data-a="rtag" data-v="'+esc(d.n)+'">'+d.n+'</button>'}).join('')+'</div><div class="tiny" style="margin-top:0">Tap the dishes you tried (dish tags).</div><div class="form"><label>Your thoughts<textarea id="rtx" rows="3" maxlength="300"></textarea></label></div><div class="acts"><button class="btn s" data-a="back">Cancel</button><button class="btn p" data-a="submitrev">Post review</button></div></div>')}
+function craving(){
+ var pool=[];(DB[S.city]||[]).forEach(function(r){if(S.diet&&!r[S.diet])return;if(S.cu&&r.cu!==S.cu)return;r.dishes.forEach(function(d){if(S.diet==="veg"&&!d.v)return;pool.push([r,d])})});
+ if(!pool.length){toast("No dishes fit your filters. Clear a filter and try again.");return}
+ var p=pool[Math.floor(Math.random()*pool.length)],r=p[0],d=p[1];
+ open('<div class="sh" style="background:linear-gradient(120deg,var(--mar),var(--sf))"><button class="x" data-a="close">✕</button><h2>🎲 Your craving</h2></div><div class="sb" style="text-align:center"><div style="font-size:54px">'+ICON[r.cu]+'</div><h2 style="margin:6px 0">'+d.n+'</h2><div>'+d.b+'</div><p>at <b>'+esc(r.name)+'</b><br>'+dist(r)+' mi · Authenticity '+fm(sc(r).au)+' · $'+d.p+'</p><div class="acts"><button class="btn s" data-a="crave">Another!</button><button class="btn p" data-a="view" data-id="'+r.id+'">View place</button></div></div>')}
+// ---- events
+var rtags=[];
+function setUser(name,create){name=name.trim().replace(/\s+/g," ");if(!name){toast("Enter a display name");return}
+ var k=Object.keys(P.users).filter(function(x){return x.toLowerCase()===name.toLowerCase()})[0];
+ if(create){if(k){toast("That name exists. Tap Log in.");return}P.users[name]={fav:[],been:[],orders:[]};k=name}
+ else if(!k){toast("No account with that name. Tap Sign up.");return}
+ P.cur=k;save();close();toast("Welcome, "+k+"!");render()}
+function go(t){S.tab=t;close();window.scrollTo(0,0);render()}
+document.addEventListener("click",function(e){
+ var el=e.target.closest("[data-k],[data-a],[data-t],[data-sg],[data-pin],[data-gpin],.card,#crave");if(!el){if(e.target===$("ov"))close();return}
+ var d=el.dataset;
+ if(el.id==="crave"){craving();return}
+ if(d.t){e.preventDefault();go(d.t);return}
+ if(d.sg){S[d.sg]=d.v;render();return}
+ if(d.pin){S.pin=S.pin===d.pin?null:d.pin;render();return}
+ if(d.gpin){toast(GRO[S.city].filter(function(g){return g.id===d.gpin})[0].name);return}
+ if(d.k){var k=d.k,v=k==="spice"||k==="price"?+d.v:d.v;S[k]=S[k]===v?null:v;render();return}
+ if(el.classList.contains("card")&&!d.a){if(d.id&&ALL[d.id])detail(ALL[d.id]);return}
+ var a=d.a,u=U(),r=S.cur&&ALL[S.cur];
+ if(a==="close")close();
+ else if(a==="hidebanner"){S.hideBanner=true;render()}
+ else if(a==="mode"){S.mode=d.m;render()}
+ else if(a==="fest"){S.fest=d.v;render()}
+ else if(a==="state"){S.state=d.v||null;render()}
+ else if(a==="fav"){if(!u){needLogin("Log in to save favorites.");return}var i=u.fav.indexOf(d.id);if(i>-1)u.fav.splice(i,1);else u.fav.push(d.id);save();if(d.d)detail(ALL[d.id]);render();toast(i>-1?"Removed from favorites":"Saved to favorites")}
+ else if(a==="been"){if(!u){needLogin("Log in to track places.");return}var j=u.been.indexOf(d.id);if(j>-1)u.been.splice(j,1);else u.been.push(d.id);save();detail(ALL[d.id]);render()}
+ else if(a==="view"){if(d.id)detail(ALL[d.id])}
+ else if(a==="add"){var dish=r.dishes[+d.i];if(cart.rid&&cart.rid!==r.id&&cart.items.length){cart={rid:null,items:[],note:""};toast("Started a new cart for "+r.name)}cart.rid=r.id;
+  var ex=cart.items.filter(function(x){return x.n===dish.n})[0];if(ex)ex.q++;else cart.items.push({n:dish.n,p:dish.p,q:1,sp:Math.min(2,dish.s)});
+  var q=cart.items.reduce(function(s,x){return s+x.q},0);$("cartb").textContent="🛒 "+q;toast("Added "+dish.n+" ("+q+" in cart)");var st=$("sheet").scrollTop;detail(r);$("sheet").scrollTop=st}
+ else if(a==="cart")cartView();
+ else if(a==="qty"){var it=cart.items[+d.i];it.q+=+d.d;if(it.q<1)cart.items.splice(+d.i,1);render();var st2=$("sheet").scrollTop;cartView();$("sheet").scrollTop=st2}
+ else if(a==="spice"){var it2=cart.items[+d.i];it2.sp=it2.sp%3+1;cartView()}
+ else if(a==="tip"){S.tip=+d.v;cartView()}
+ else if(a==="clearcart"){cart={rid:null,items:[],note:""};render();close()}
+ else if(a==="place"){if(!u){needLogin("Log in to place a demo order.");return}var t=cartTotals(),rr=ALL[cart.rid];
+  var o={id:Math.floor(10000+Math.random()*89999),rid:rr.id,name:rr.name,items:cart.items.map(function(x){return{n:x.n,q:x.q,sp:x.sp}}),total:t.tot,date:new Date().toLocaleString(),note:cart.note};
+  u.orders.unshift(o);if(u.been.indexOf(rr.id)<0)u.been.push(rr.id);save();cart={rid:null,items:[],note:""};render();
+  open('<div class="sh" style="background:var(--grn)"><button class="x" data-a="close">✕</button><h2>✅ Demo order placed</h2></div><div class="sb" style="text-align:center"><div style="font-size:50px">🎉</div><h3>Order #'+o.id+'</h3><p>'+o.items.map(function(x){return x.q+'x '+esc(x.n)+' ('+SPN[x.sp]+')'}).join('<br>')+'</p><p><b>Total '+money(o.total)+'</b></p><div class="demo">This is a demo. Nothing was charged and no food is on the way.</div><div class="acts"><button class="btn s" data-a="close">Close</button><button class="btn p" data-a="orders">See order history</button></div></div>')}
+ else if(a==="orders"){S.mtab="orders";go("me")}
+ else if(a==="reserve")reserveView();
+ else if(a==="back"){detail(r)}
+ else if(a==="confirm"){var s=$("rp").value+", "+$("rd").value+" at "+$("rt").value;close();toast("Demo reservation at "+r.name+": "+s)}
+ else if(a==="review")reviewView();
+ else if(a==="rtag"){var ti=rtags.indexOf(d.v);if(ti>-1)rtags.splice(ti,1);else rtags.push(d.v);el.classList.toggle("on")}
+ else if(a==="submitrev"){(P.reviews[r.id]=P.reviews[r.id]||[]).push({u:P.cur,au:+$("rau").value,ov:+$("rov").value,tags:rtags.slice(),text:$("rtx").value.trim()});
+  if(u.been.indexOf(r.id)<0)u.been.push(r.id);rtags=[];save();detail(r);render();toast("Review posted, scores updated")}
+ else if(a==="crave")craving();
+ else if(a==="login")setUser($("uname").value,false);
+ else if(a==="signup")setUser($("uname").value,true);
+ else if(a==="logout"){P.cur=null;save();render();toast("Logged out")}
+ else if(a==="gotolist"){S.otab="list";render()}
+ else if(a==="topricing"){S.otab="price";render()}
+ else if(a==="setplan"){var sr=ALL[S.selR];if(!sr)return;if(d.p==="free")delete P.plans[sr.id];else P.plans[sr.id]=d.p;save();render();toast(sr.name+" is now on the "+planName(d.p)+" plan (demo, no charge)")}
+ else if(a==="addrest"){var nm=$("on").value.trim(),ad=$("oa").value.trim();if(!nm){toast("Enter a restaurant name");return}
+  var city=$("oc").value,cu=$("ocu").value,hd=HOODS[city][P.owned.length%4],g=rng(hash(nm)),
+  o2={id:"own"+Date.now(),owner:P.cur,city:city,name:nm,cu:cu,dishes:MENU[cu].slice(0,5).map(function(d2){return{n:d2[0],p:d2[1],v:d2[2],s:d2[3],b:d2[4]}}),veg:$("ov1").checked,halal:$("oh").checked,jain:$("oj").checked,au:0,gen:0,spice:2,price:+$("op").value,x:Math.max(6,Math.min(94,hd[1]+(g()-.5)*20)),y:Math.max(6,Math.min(94,hd[2]+(g()-.5)*20)),hood:hd[0],seedFeat:false,rev:0,hrs:"11am - 10pm",addr:ad||"1 New St",state:ST[cu][0],fest:"Diwali",thali:null};
+  P.owned.push(o2);ALL[o2.id]=o2;DB[city].push(o2);S.selR=o2.id;S.otab="dash";save();render();toast("Listed "+nm+"! Upgrade to Featured to appear first.")}
+});
+document.addEventListener("input",function(e){if(e.target.id==="q"){S.q=e.target.value;render()}else if(e.target.id==="cnote")cart.note=e.target.value});
+document.addEventListener("change",function(e){var id=e.target.id;
+ if(id==="sort"){S.sort=e.target.value;render()}else if(id==="hood"){S.hood=+e.target.value;render()}else if(id==="selr"){S.selR=e.target.value;render()}});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")close();if(e.key==="Enter"&&e.target.id==="uname")setUser(e.target.value,false)});
+$("city").innerHTML=Object.keys(HOODS).map(function(c){return '<option>'+c+'</option>'}).join('');
+$("city").addEventListener("change",function(){S.city=this.value;S.hood=0;S.pin=null;S.state=null;render()});
+render();
+})();
+</script></body></html>

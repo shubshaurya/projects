@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Market Time Machine</title>
+<meta name="claude:search" content="Market Time Machine is an interactive S&amp;P 500 history tool covering 1928 to 2025. It charts rolling-return heatmaps, win odds, lump sum vs DCA, missing the best years, Buffett vs the index, and retire-early math, and exports each chart as an Instagram post.">
+<style>
+:root{--cream:#f6f1e7;--navy:#14213d;--gold:#c8963e;--green:#2e7d5b;--red:#b23a48;--line:#d9d0bd;--card:#fffdf8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--navy);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--navy);color:var(--cream);padding:28px 20px 20px;border-bottom:4px solid var(--gold)}
+.wrap{max-width:1040px;margin:0 auto}
+h1{font:700 clamp(30px,5vw,48px)/1.1 Georgia,serif;margin:0 0 6px}
+header p{margin:0;opacity:.85;max-width:680px}
+.top{display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:16px}
+.note{font-size:13px;color:#e6c88c;max-width:620px}
+.note a{color:#e6c88c}
+label.h{font-size:13px;display:flex;gap:8px;align-items:center}
+input,select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--navy);max-width:150px}
+input[type=checkbox]{max-width:none;width:18px;height:18px}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:14px 20px 0;max-width:1040px;margin:0 auto}
+nav button{font:600 14px system-ui;border:1px solid var(--navy);background:transparent;color:var(--navy);padding:8px 14px;border-radius:20px;cursor:pointer}
+nav button.on{background:var(--navy);color:var(--cream)}
+main{max-width:1040px;margin:0 auto;padding:16px 20px 30px}
+section{display:none}section.on{display:block}
+h2{font:700 28px Georgia,serif;margin:8px 0 4px}
+.sub{color:#4a5568;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:18px;position:relative}
+canvas{width:100%;display:block}
+.dl,.cp{margin-top:10px;margin-right:8px;font:600 14px system-ui;background:var(--gold);color:var(--navy);border:0;padding:9px 14px;border-radius:6px;cursor:pointer}
+.cp{background:var(--navy);color:var(--cream)}
+.dl:hover,.cp:hover{filter:brightness(1.12)}
+.ctl{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px;align-items:end}
+.ctl label{display:flex;flex-direction:column;font-size:13px;gap:3px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.stat{border:1px solid var(--line);border-left:4px solid var(--navy);padding:8px 12px;background:#fff;border-radius:6px}
+.stat b{display:block;font:700 22px Georgia,serif}.stat span{font-size:12px;color:#4a5568}
+.tip{position:absolute;pointer-events:none;background:var(--navy);color:var(--cream);padding:6px 10px;border-radius:6px;font-size:13px;display:none;white-space:nowrap;z-index:5;line-height:1.4}
+.src{font-size:12px;color:#4a5568;margin-top:8px}
+.news{background:var(--navy);color:var(--cream);padding:24px 20px;margin-top:10px}
+.news form{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.news input{flex:1;min-width:200px;max-width:none}
+.news button{background:var(--gold);border:0;border-radius:6px;padding:8px 16px;font-weight:700;cursor:pointer}
+.brokers{max-width:1040px;margin:0 auto;padding:10px 20px 20px}
+.brokers h3{font:700 22px Georgia,serif;margin:0 0 4px}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:10px}
+.bk{border:1px dashed var(--gold);background:#fff;border-radius:8px;padding:12px}
+.bk a{color:var(--navy);font-weight:700}
+.todo{background:#fff3cd;border:1px solid #e0c36a;padding:2px 6px;border-radius:4px;font-size:12px}
+.ideas{background:#fff;border:1px dashed var(--gold);border-radius:8px;padding:8px 12px;margin:0 0 14px;font-size:14px}.ideas b{display:block;font-size:12px;color:#4a5568;text-transform:uppercase;letter-spacing:.05em}.ideas ul{margin:4px 0 0;padding-left:18px}
+footer{text-align:center;padding:16px;font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:600px){header{padding:20px 14px 16px}main{padding:12px 12px 24px}nav{padding:10px 12px 0}nav button{padding:7px 11px;font-size:13px}h2{font-size:23px}.card{padding:10px}.ctl{gap:8px}input{max-width:120px}}
+</style></head><body>
+<header><div class="wrap">
+<h1>Market Time Machine</h1>
+<p>What 98 years of S&amp;P 500 history says about time, patience, and timing the market.</p>
+<div class="top"><span class="note">Source: S&amp;P 500 annual total returns incl. dividends, 1928&ndash;2025, from <a href="https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html" target="_blank" rel="noopener">Damodaran / NYU Stern (histretSP)</a>. US CPI inflation (annual, Dec-to-Dec) is approximate from BLS figures entered from memory. Berkshire returns are approximate (shareholder letters).</span>
+<div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center">
+<label class="h"><input type="checkbox" id="real"> Real (after inflation) returns</label>
+<label class="h">Instagram handle <input id="handle" value="@yourhandle" maxlength="30"></label>
+<button class="cp" id="share" style="margin:0">Copy share link</button></div></div>
+</div></header>
+<nav id="tabs"></nav>
+<main>
+<section id="t1"><h2>Heatmap: every start year, every holding period</h2><p class="sub">Annualized return by start year (rows) and years invested (columns). Hover a cell.</p><div class="card" id="c1"></div></section>
+<section id="t2"><h2>Odds of winning</h2><p class="sub">Share of all rolling windows since 1928 that ended positive, or beat 5% a year.</p><div class="card" id="c2a"></div><div class="card" id="c2b"></div></section>
+<section id="t3"><h2>Lump sum vs DCA vs missing the best years</h2><p class="sub">DCA here = the amount split into equal yearly installments at the start of each year. "Missed" = lump sum sitting in cash (0%) during the best N years.</p>
+<div class="card"><div class="ctl">
+<label>Start year<input type="number" id="s3" value="1995" min="1928" max="2024"></label>
+<label>End year<input type="number" id="e3" value="2025" min="1929" max="2025"></label>
+<label>Amount ($)<input type="number" id="a3" value="100000" min="1000" step="1000"></label>
+<label>Best years missed<input type="number" id="m3" value="5" min="0" max="20"></label></div>
+<div class="stats" id="st3"></div><div id="c3"></div></div></section>
+<section id="t4"><h2>The "lost decade" explorer: 2000&ndash;2012</h2><p class="sub">Three bad-to-mediocre years then a crash, a recovery, another crash. How did lump sum and DCA fare?</p>
+<div class="card"><div class="ctl"><label>Amount ($)<input type="number" id="a4" value="100000" min="1000" step="1000"></label></div>
+<div class="stats" id="st4"></div><div id="c4"></div></div></section>
+<section id="t5"><h2>Married filing jointly vs separately</h2><p class="sub">Estimate only: 2025 US federal brackets, standard deduction only, wages assumed, no credits, FICA, state tax or other items. (Not affected by the real-returns toggle.)</p>
+<div class="card"><div class="ctl">
+<label>Household income ($)<input type="number" id="inc5" value="200000" min="10000" step="5000"></label>
+<label>Lower earner's share (%)<input type="number" id="r5" value="20" min="0" max="50"></label></div>
+<div class="stats" id="st5"></div><div id="c5"></div></div></section>
+<section id="t6"><h2>Best years / worst years</h2><p class="sub">What if you missed the N best years, or dodged the N worst? (Annual data: the same idea as "best days", just on years.) Missed or dodged years are spent in cash at 0%.</p>
+<div class="card"><div class="ctl">
+<label>Start year<input type="number" id="s6" value="1995" min="1928" max="2024"></label>
+<label>End year<input type="number" id="e6" value="2025" min="1929" max="2025"></label>
+<label>Amount ($)<input type="number" id="a6" value="100000" min="1000" step="1000"></label>
+<label>N years<input type="number" id="n6" value="5" min="0" max="20"></label></div>
+<div class="stats" id="st6"></div><div id="c6"></div></div></section>
+<section id="t7"><h2>Copy Buffett?</h2><p class="sub">Berkshire Hathaway per-share market value vs the S&amp;P 500 with dividends, 1965&ndash;2024, $10,000 start, log scale. Berkshire figures are approximate, entered from the annual shareholder letters; verify before posting.</p>
+<div class="card"><div class="stats" id="st7"></div><div id="c7"></div></div></section>
+<section id="t8"><h2>Retire by 46 calculator</h2><p class="sub">4% rule: you need 25x your yearly spending. Everything is in today's dollars, so enter a <b>real</b> (after inflation) return. Illustration, not a plan.</p>
+<div class="card"><div class="ctl">
+<label>Current age<input type="number" id="ag8" value="30" min="18" max="70"></label>
+<label>Annual income ($)<input type="number" id="in8" value="100000" min="10000" step="5000"></label>
+<label>Savings rate (%)<input type="number" id="sr8" value="40" min="1" max="90"></label>
+<label>Saved so far ($)<input type="number" id="sv8" value="50000" min="0" step="5000"></label>
+<label>Real return (%)<input type="number" id="rt8" value="5" min="0" max="15" step="0.5"></label></div>
+<div class="stats" id="st8"></div><div id="c8"></div></div></section>
+<section id="t9"><h2>How much should you have by age X?</h2><p class="sub">Benchmark: common rule of thumb of 1x salary at 30, 3x at 40, 6x at 50, 8x at 60, 10x at 67 (Fidelity-style guideline, approximate). Your line is a projection in today's dollars using a real return.</p>
+<div class="card"><div class="ctl">
+<label>Current age<input type="number" id="ag9" value="30" min="22" max="66"></label>
+<label>Annual income ($)<input type="number" id="in9" value="80000" min="10000" step="5000"></label>
+<label>Saved so far ($)<input type="number" id="sv9" value="40000" min="0" step="5000"></label>
+<label>Savings rate (%)<input type="number" id="sr9" value="15" min="0" max="90"></label>
+<label>Real return (%)<input type="number" id="rt9" value="5" min="0" max="15" step="0.5"></label>
+<label>Target age X<input type="number" id="x9" value="40" min="25" max="67"></label></div>
+<div class="stats" id="st9"></div><div id="c9"></div></div></section>
+</main>
+<div class="brokers"><h3>Recommended brokers</h3>
+<div class="src">Affiliate disclosure: links below are PLACEHOLDERS. <span class="todo">TODO: replace with real affiliate links and add a proper disclosure once approved. No affiliate IDs are set.</span></div>
+<div class="bgrid">
+<div class="bk"><a href="#" onclick="return false">Broker A (placeholder link)</a><div class="src">Low-cost index funds. Replace text and URL.</div></div>
+<div class="bk"><a href="#" onclick="return false">Broker B (placeholder link)</a><div class="src">Retirement accounts. Replace text and URL.</div></div>
+<div class="bk"><a href="#" onclick="return false">Broker C (placeholder link)</a><div class="src">Robo-advisor option. Replace text and URL.</div></div></div></div>
+<div class="news"><div class="wrap"><b style="font:700 22px Georgia,serif">Get the weekly chart in your inbox</b>
+<form id="nf"><input type="email" id="em" placeholder="you@example.com" required><button>Subscribe</button></form>
+<div id="nmsg" style="font-size:13px;margin-top:6px;opacity:.85">Emails are saved in this browser only (localStorage). Not connected to a mailing service yet.</div></div></div>
+<footer><b>Not financial advice.</b> This is educational content, not investment, tax or legal advice. Historical data is approximate; past performance does not predict future results.</footer>
+<script>
+"use strict";
+const Y0=1928,Y1=2025;
+/* S&P 500 annual total return incl. dividends, %, 1928-2025. Source: Damodaran / NYU Stern histretSP */
+const R=[43.81,-8.30,-25.12,-43.84,-8.64,49.98,-1.19,46.74,31.94,-35.34,29.28,-1.10,-10.67,-12.77,19.17,25.06,19.03,35.82,-8.43,5.20,5.70,18.30,30.81,23.68,18.15,-1.21,52.56,32.60,7.44,-10.46,43.72,12.06,0.34,26.64,-8.81,22.61,16.42,12.40,-9.97,23.80,10.81,-8.24,3.56,14.22,18.76,-14.31,-25.90,37.00,23.83,-6.98,6.51,18.52,31.74,-4.70,20.42,22.34,6.15,31.24,18.49,5.81,16.54,31.48,-3.06,30.23,7.49,9.97,1.33,37.20,22.68,33.10,28.34,20.89,-9.03,-11.85,-21.97,28.36,10.74,4.83,15.61,5.48,-36.55,25.94,14.82,2.10,15.89,32.15,13.52,1.38,11.77,21.61,-4.23,31.21,18.02,28.47,-18.04,26.06,24.88,17.78];
+/* US CPI-U inflation %, Dec-to-Dec, 1928-2025. APPROXIMATE (from memory of BLS data, not fetched). */
+const CPI=[-1.7,0.0,-2.3,-9.0,-9.9,0.5,2.0,3.0,1.2,3.1,-2.8,0.0,0.7,9.9,9.0,3.0,2.3,2.2,18.1,8.8,3.0,-2.1,5.9,6.0,0.8,0.7,-0.7,0.4,3.0,2.9,1.8,1.7,1.4,0.7,1.3,1.6,1.0,1.9,3.5,3.0,4.7,6.2,5.6,3.3,3.4,8.7,12.3,6.9,4.9,6.7,9.0,13.3,12.5,8.9,3.8,3.8,3.9,3.8,1.1,4.4,4.4,4.6,6.1,3.1,2.9,2.7,2.7,2.5,3.3,1.7,1.6,2.7,3.4,1.6,2.4,1.9,3.3,3.4,2.5,4.1,0.1,2.7,1.5,3.0,1.7,1.5,0.8,0.7,2.1,2.1,1.9,2.3,1.4,7.0,6.5,3.4,2.9,2.7];
+/* Berkshire Hathaway per-share market value change %, 1965-2024. APPROXIMATE (shareholder letters, from memory). */
+const B0=1965,B1=2024;
+const BRK=[49.5,-3.4,13.3,77.8,19.4,-4.6,80.5,8.1,-2.5,-48.7,2.5,129.3,46.8,14.5,102.5,32.8,31.8,38.4,69.0,-2.7,93.7,14.2,4.6,59.3,84.6,-23.1,35.6,29.8,38.9,25.0,57.4,6.2,34.9,52.2,-19.9,26.6,6.5,-3.8,15.8,4.3,0.8,24.1,28.7,-31.8,2.7,21.4,-4.7,16.8,32.7,27.0,-12.5,23.4,21.9,2.8,11.0,2.4,29.6,4.0,15.8,25.5];
+if(R.length!==Y1-Y0+1||CPI.length!==R.length||BRK.length!==B1-B0+1)console.error("data length",R.length,CPI.length,BRK.length);
+const SRC_SP='Source: Damodaran/NYU Stern (S&P 500 total return); CPI approx. (BLS)';
+const C={cream:'#f6f1e7',navy:'#14213d',gold:'#c8963e',green:'#2e7d5b',red:'#b23a48',grid:'#e3dbc9',blue:'#3b6ea5'};
+const $=id=>document.getElementById(id);
+let REAL=false;
+const cpi=y=>CPI[y-Y0]/100;
+const ret=y=>REAL?(1+R[y-Y0]/100)/(1+cpi(y))-1:R[y-Y0]/100;
+let cum;
+function rebuild(){cum=[0];for(let y=Y0;y<=Y1;y++)cum.push(cum[cum.length-1]+Math.log(1+ret(y)));}
+rebuild();
+const ann=(s,n)=>Math.exp((cum[s-Y0+n]-cum[s-Y0])/n)-1;
+const pct=(v,d=1)=>(v*100).toFixed(d)+'%';
+const money=v=>v>=1e6?'$'+(v/1e6).toFixed(2)+'M':v>=1e4?'$'+Math.round(v/1e3)+'K':'$'+Math.round(v).toLocaleString();
+const num=(id,lo,hi,def)=>{let v=parseFloat($(id).value);if(!isFinite(v))v=def;return Math.min(hi,Math.max(lo,v));};
+const mix=(a,b,t)=>a.map((x,i)=>Math.round(x+(b[i]-x)*t));
+function niceCeil(v){if(v<=0)return 1;const p=Math.pow(10,Math.floor(Math.log10(v)));for(const c of [1,2,2.5,5,10])if(c*p>=v)return c*p;return 10*p;}
+
+/* ---------- generic drawing ---------- */
+function drawLines(ctx,W,H,m,o){
+  const ml=58,mr=14,mt=36,mb=30,pw=W-ml-mr,ph=H-mt-mb,N=o.n;
+  let ymax=o.ymax;if(!ymax){let mx=0;o.series.forEach(s=>s.vals.forEach(v=>{if(v>mx)mx=v}));ymax=niceCeil(mx*1.02);}
+  const X=i=>ml+pw*i/(N-1),Yp=v=>mt+ph*(1-v/ymax);
+  ctx.font='12px system-ui';ctx.textBaseline='middle';
+  for(let k=0;k<=5;k++){const v=ymax*k/5,y=Yp(v);ctx.strokeStyle=C.grid;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(ml,y);ctx.lineTo(W-mr,y);ctx.stroke();ctx.fillStyle='#4a5568';ctx.textAlign='right';ctx.fillText(o.yfmt(v),ml-6,y);}
+  ctx.textAlign='center';ctx.textBaseline='top';
+  const step=Math.max(1,Math.ceil(N/7));for(let i=0;i<N;i+=step){ctx.fillStyle='#4a5568';ctx.fillText(o.xl(i),X(i),H-mb+8);}
+  o.series.forEach(s=>{ctx.strokeStyle=s.color;ctx.lineWidth=2.6;ctx.setLineDash(s.dash||[]);ctx.beginPath();s.vals.forEach((v,i)=>i?ctx.lineTo(X(i),Yp(v)):ctx.moveTo(X(i),Yp(v)));ctx.stroke();ctx.setLineDash([]);});
+  let lx=ml;ctx.textAlign='left';ctx.textBaseline='middle';ctx.font='bold 12px system-ui';
+  o.series.forEach(s=>{ctx.fillStyle=s.color;ctx.fillRect(lx,12,14,4);ctx.fillStyle=C.navy;ctx.fillText(s.name,lx+19,14);lx+=ctx.measureText(s.name).width+40;});
+  if(o.mark!=null){const i=o.mark;o.series.forEach(s=>{ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(X(i),Yp(s.vals[i]),5,0,7);ctx.fill();});}
+  if(m&&m.x>=ml&&m.x<=W-mr){const i=Math.max(0,Math.min(N-1,Math.round((m.x-ml)/pw*(N-1))));
+    ctx.strokeStyle=C.navy;ctx.lineWidth=1;ctx.setLineDash([4,3]);ctx.beginPath();ctx.moveTo(X(i),mt);ctx.lineTo(X(i),mt+ph);ctx.stroke();ctx.setLineDash([]);
+    return{tip:'<b>'+o.xl(i)+'</b><br>'+o.series.map(s=>s.name+': '+o.yfmt(s.vals[i],true)).join('<br>')};}
+}
+function drawBars(ctx,W,H,m,o){
+  const ml=50,mr=14,mt=24,mb=34,pw=W-ml-mr,ph=H-mt-mb,n=o.labels.length,bw=pw/n;
+  ctx.font='12px system-ui';
+  for(let k=0;k<=4;k++){const y=mt+ph*(1-k/4);ctx.strokeStyle=C.grid;ctx.beginPath();ctx.moveTo(ml,y);ctx.lineTo(W-mr,y);ctx.stroke();ctx.fillStyle='#4a5568';ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillText(k*25+'%',ml-6,y);}
+  o.vals.forEach((v,i)=>{const x=ml+i*bw+bw*.15,w=bw*.7,h=ph*v;ctx.fillStyle=v>=.9?C.green:v>=.75?C.gold:C.red;ctx.fillRect(x,mt+ph-h,w,h);
+    ctx.fillStyle=C.navy;ctx.textAlign='center';ctx.textBaseline='bottom';ctx.font='bold 12px system-ui';ctx.fillText(Math.round(v*100)+'%',x+w/2,mt+ph-h-3);
+    ctx.font='12px system-ui';ctx.textBaseline='top';ctx.fillText(o.labels[i],x+w/2,H-mb+8);});
+}
+function wrap(ctx,text,maxw){const words=text.split(' '),lines=[];let l='';words.forEach(w=>{const t=l?l+' '+w:w;if(ctx.measureText(t).width>maxw&&l){lines.push(l);l=w}else l=t});if(l)lines.push(l);return lines;}
+const usd=(x,t)=>t?'$'+Math.round(x).toLocaleString():money(x);
+
+/* ---------- finance engines ---------- */
+function growth(start,end,amt,miss,worstN){
+  const ys=[];for(let y=start;y<=end;y++)ys.push(y);const n=ys.length;
+  const best=ys.slice().sort((a,b)=>ret(b)-ret(a)).slice(0,miss);
+  const worst=ys.slice().sort((a,b)=>ret(a)-ret(b)).slice(0,worstN||0);
+  let L=amt,D=0,M=amt,W=amt;const lump=[amt],dca=[amt/n],mis=[amt],dodge=[amt];
+  ys.forEach(y=>{L*=1+ret(y);D=(D+amt/n)*(1+ret(y));M*=1+(best.includes(y)?0:ret(y));W*=1+(worst.includes(y)?0:ret(y));lump.push(L);dca.push(D);mis.push(M);dodge.push(W);});
+  dca[0]=amt/n;return{ys,n,lump,dca,mis,best,worst,dodge};
+}
+const TAX={single:{std:15750,b:[[11925,.10],[48475,.12],[103350,.22],[197300,.24],[250525,.32],[626350,.35],[Infinity,.37]]},
+ mfj:{std:31500,b:[[23850,.10],[96950,.12],[206700,.22],[394600,.24],[501050,.32],[751600,.35],[Infinity,.37]]},
+ mfs:{std:15750,b:[[11925,.10],[48475,.12],[103350,.22],[197300,.24],[250525,.32],[375800,.35],[Infinity,.37]]}};
+function tax(inc,k){const t=TAX[k];let ti=Math.max(0,inc-t.std),prev=0,s=0;for(const[l,r]of t.b){if(ti>prev)s+=(Math.min(ti,l)-prev)*r;prev=l;}return s;}
+const mfsExtra=(T,share)=>{const lo=T*share,hi=T-lo;return tax(lo,'mfs')+tax(hi,'mfs')-tax(T,'mfj');};
+
+/* ---------- chart specs ---------- */
+const specs={};
+specs.c1={ratio:.8,src:SRC_SP,tags:'#investing #stockmarket #sp500 #compoundinterest #personalfinance',
+ title:()=>'Time in the market beats timing the market',
+ take:()=>{let c=0,p=0;for(let s=Y0;s<=Y1-19;s++){c++;if(ann(s,20)>0)p++;}let w=1,ws=0;for(let s=Y0;s<=Y1-19;s++){const a=ann(s,20);if(a<w){w=a;ws=s}}
+   return p===c?`Every rolling 20-year window since 1928 was positive. Worst: ${pct(w)}/yr (${ws}-${ws+19}).`:`${pct(p/c,0)} of 20-year windows were positive. Worst: ${pct(w)}/yr.`;},
+ draw(ctx,W,H,m){
+  const ml=44,mr=10,mt=24,mb=44,pw=W-ml-mr,ph=H-mt-mb,rows=Y1-Y0+1,cw=pw/30,ch=ph/rows;
+  const col=v=>{const t=Math.max(-1,Math.min(1,v/.15));const cr=[246,241,231];const c=t<0?mix(cr,[178,58,72],-t):mix(cr,[46,125,91],t);return `rgb(${c})`;};
+  let hit=null;
+  for(let r=0;r<rows;r++){const s=Y0+r;for(let n=1;n<=30;n++){if(s+n-1>Y1)break;const a=ann(s,n);ctx.fillStyle=col(a);ctx.fillRect(ml+(n-1)*cw,mt+r*ch,cw+.5,ch+.5);}}
+  if(m){const n=Math.floor((m.x-ml)/cw)+1,r=Math.floor((m.y-mt)/ch),s=Y0+r;
+    if(n>=1&&n<=30&&r>=0&&r<rows&&s+n-1<=Y1){const a=ann(s,n);hit={tip:`<b>${s}&ndash;${s+n-1}</b> (${n} yr${n>1?'s':''})<br>Annualized: <b>${pct(a)}</b><br>$10,000 &rarr; ${money(10000*Math.pow(1+a,n))}`};
+      ctx.strokeStyle=C.navy;ctx.lineWidth=2;ctx.strokeRect(ml+(n-1)*cw,mt+r*ch-1,cw,ch+2);}}
+  ctx.fillStyle=C.navy;ctx.font='11px system-ui';ctx.textAlign='right';ctx.textBaseline='middle';
+  for(let s=1930;s<=2020;s+=10)ctx.fillText(s,ml-5,mt+(s-Y0+.5)*ch);
+  ctx.textAlign='center';ctx.textBaseline='top';[1,5,10,15,20,25,30].forEach(n=>ctx.fillText(n,ml+(n-.5)*cw,mt+ph+4));
+  ctx.font='bold 11px system-ui';ctx.fillText('Years invested',ml+pw/2,mt+ph+18);ctx.textAlign='left';ctx.textBaseline='bottom';ctx.fillText('Start year',2,mt-6);
+  const lw=Math.min(200,pw*.5),lx=ml+pw-lw,ly=H-12;for(let i=0;i<lw;i++){ctx.fillStyle=col((i/lw-.5)*.3);ctx.fillRect(lx+i,ly,1.5,8);}
+  ctx.fillStyle=C.navy;ctx.font='10px system-ui';ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillText('-15%/yr',lx-4,ly+4);ctx.textAlign='left';ctx.fillText('+15%/yr',lx+lw+4,ly+4);
+  return hit;}};
+function oddsData(){const pos=[],b5=[];for(let n=1;n<=30;n++){let c=0,p=0,b=0;for(let s=Y0;s+n-1<=Y1;s++){c++;const a=ann(s,n);if(a>0)p++;if(a>.05)b++;}pos.push(p/c);b5.push(b/c);}return{pos,b5};}
+specs.c2a={ratio:.72,src:SRC_SP,tags:'#investing #stockmarket #sp500 #longterminvesting #moneytips',
+ title:()=>'The longer you stay, the better your odds',
+ take:()=>{const d=oddsData();const k=d.pos.findIndex(v=>v>=1);return `1 year: ${pct(d.pos[0],0)} chance of a gain. 10 years: ${pct(d.pos[9],0)}. `+(k>=0?`${k+1}+ years: never lost money.`:`30 years: ${pct(d.pos[29],0)}.`);},
+ draw(ctx,W,H,m){const d=oddsData();return drawLines(ctx,W,H,m,{n:30,ymax:1,yfmt:v=>Math.round(v*100)+'%',xl:i=>(i+1)+' yr'+(i?'s':''),series:[{name:'Positive return',color:C.green,vals:d.pos},{name:'Beat 5%/yr',color:C.gold,vals:d.b5}]});}};
+function decadeData(){const labels=[],vals=[];for(let d=1920;d<=2010;d+=10){let c=0,p=0;for(let s=Math.max(d,Y0);s<d+10&&s+9<=Y1;s++){c++;if(ann(s,10)>0)p++;}if(c>=5){labels.push(d+'s');vals.push(p/c);}}return{labels,vals};}
+specs.c2b={ratio:.62,src:SRC_SP,tags:'#investing #stockmarket #sp500 #historyofmoney #personalfinance',
+ title:()=>'10-year win odds, by decade you started',
+ take:()=>{const d=decadeData();let lo=0,hi=0;d.vals.forEach((v,i)=>{if(v<d.vals[lo])lo=i;if(v>d.vals[hi])hi=i;});return `Best: ${d.labels[hi]} starts won ${pct(d.vals[hi],0)} of the time. Worst: ${d.labels[lo]} starts, only ${pct(d.vals[lo],0)}.`;},
+ draw(ctx,W,H,m){const d=decadeData();drawBars(ctx,W,H,m,d);ctx.fillStyle=C.navy;ctx.font='bold 12px system-ui';ctx.textAlign='left';ctx.textBaseline='top';ctx.fillText('% of 10-year windows with a positive return',50,2);}};
+function drawGrowth(a){return function(ctx,W,H,m){const g=a();const names=['Lump sum','DCA (yearly)','Lump, missed best '+g.best.length];return drawLines(ctx,W,H,m,{n:g.n+1,yfmt:usd,xl:i=>i?String(g.ys[i-1]):'Start',
+  series:[{name:names[0],color:C.navy,vals:g.lump},{name:names[1],color:C.green,vals:g.dca},{name:names[2],color:C.red,vals:g.mis,dash:[6,4]}]});};}
+const g3=()=>{let s=Math.round(num('s3',Y0,Y1-1,1995)),e=Math.round(num('e3',s+1,Y1,2025));if(e<=s)e=s+1;return growth(s,Math.min(e,Y1),num('a3',1,1e9,100000),Math.round(num('m3',0,20,5)));};
+const g4=()=>growth(2000,2012,num('a4',1,1e9,100000),0);
+specs.c3={ratio:.6,src:SRC_SP,tags:'#dca #lumpsum #investing #sp500 #stockmarket',title:()=>{const g=g3();return `Lump sum vs DCA, ${g.ys[0]}-${g.ys[g.n-1]}`;},
+ take:()=>{const g=g3(),f=a=>a[a.length-1];return `${money(f(g.lump))} lump vs ${money(f(g.dca))} DCA. Missing the best ${g.best.length} years: ${money(f(g.mis))}.`;},draw:drawGrowth(g3)};
+specs.c4={ratio:.6,src:SRC_SP,tags:'#lostdecade #investing #sp500 #dca #marketcrash',title:()=>'The lost decade: 2000-2012',
+ take:()=>{const g=g4(),f=a=>a[a.length-1],a=num('a4',1,1e9,100000);return `${money(a)} lump sum became ${money(f(g.lump))}; spread over 13 years (DCA) it became ${money(f(g.dca))}.`;},draw:drawGrowth(g4)};
+const t5=()=>{const T=num('inc5',10000,5e6,200000),sh=num('r5',0,50,20)/100;return{T,sh,mfj:tax(T,'mfj'),mfs:tax(T*sh,'mfs')+tax(T*(1-sh),'mfs')};};
+specs.c5={ratio:.6,noReal:true,src:'Source: 2025 IRS federal brackets, standard deduction only (estimate)',tags:'#taxes #marriedfilingjointly #taxtips #personalfinance #moneytips',title:()=>'Filing jointly vs separately: what the split costs',
+ take:()=>{const t=t5(),d=t.mfs-t.mfj;return `On ${money(t.T)} with a ${Math.round(t.sh*100)}/${100-Math.round(t.sh*100)} split, filing separately costs ${d<1?'about the same':'~$'+Math.round(d).toLocaleString()+' more'} (estimate).`;},
+ draw(ctx,W,H,m){const t=t5(),v=[];for(let i=0;i<=50;i++)v.push(mfsExtra(t.T,i/100));return drawLines(ctx,W,H,m,{n:51,yfmt:usd,xl:i=>i+'%',mark:Math.round(t.sh*100),series:[{name:'Extra tax if filing separately (x = lower earner share of income)',color:C.red,vals:v}]});}};
+/* best / worst years */
+const g6=()=>{let s=Math.round(num('s6',Y0,Y1-1,1995)),e=Math.round(num('e6',s+1,Y1,2025));if(e<=s)e=s+1;const n=Math.round(num('n6',0,20,5));return growth(s,Math.min(e,Y1),num('a6',1,1e9,100000),n,n);};
+specs.c6={ratio:.6,src:SRC_SP,tags:'#timeinthemarket #bestdays #investing #sp500 #stockmarket',
+ title:()=>{const g=g6();return `Miss the ${g.best.length} best years, or dodge the ${g.best.length} worst?`;},
+ take:()=>{const g=g6(),f=a=>a[a.length-1];return `${g.ys[0]}-${g.ys[g.n-1]}: stayed invested ${money(f(g.lump))}. Missed best ${g.best.length} years: ${money(f(g.mis))}. Dodged worst ${g.best.length}: ${money(f(g.dodge))}.`;},
+ draw(ctx,W,H,m){const g=g6(),k=g.best.length;return drawLines(ctx,W,H,m,{n:g.n+1,yfmt:usd,xl:i=>i?String(g.ys[i-1]):'Start',
+  series:[{name:'Stayed invested',color:C.navy,vals:g.lump},{name:'Missed best '+k,color:C.red,vals:g.mis,dash:[6,4]},{name:'Dodged worst '+k,color:C.green,vals:g.dodge,dash:[2,3]}]});}};
+/* Copy Buffett */
+function buff(){const ys=[],b=[1],s=[1];let B=1,S=1;for(let y=B0;y<=B1;y++){ys.push(y);let rb=BRK[y-B0]/100,rs=R[y-Y0]/100;if(REAL){rb=(1+rb)/(1+cpi(y))-1;rs=(1+rs)/(1+cpi(y))-1;}B*=1+rb;S*=1+rs;b.push(B);s.push(S);}return{ys,b,s,n:ys.length};}
+specs.c7={ratio:.6,src:'Source: Berkshire shareholder letters (approx.); S&P 500 total return: Damodaran/NYU Stern',tags:'#warrenbuffett #berkshirehathaway #indexfunds #investing #sp500',
+ title:()=>'Copy Buffett? Berkshire vs the S&P 500 since 1965',
+ take:()=>{const g=buff(),L=a=>a[a.length-1];return `$10,000 in 1965 became about ${money(1e4*L(g.b))} in Berkshire vs ${money(1e4*L(g.s))} in the S&P 500 (${pct(Math.pow(L(g.b),1/g.n)-1)} vs ${pct(Math.pow(L(g.s),1/g.n)-1)} a year).`;},
+ draw(ctx,W,H,m){const g=buff(),lg=a=>a.map(v=>Math.log10(v)),vals=[lg(g.b),lg(g.s)],mx=Math.ceil(Math.max(...vals[0],...vals[1]));return drawLines(ctx,W,H,m,{n:g.n+1,ymax:mx,yfmt:(v,t)=>{const x=1e4*Math.pow(10,v);return t?'$'+Math.round(x).toLocaleString():money(x);},xl:i=>i?String(g.ys[i-1]):'1965',
+  series:[{name:'Berkshire (log scale)',color:C.gold,vals:vals[0]},{name:'S&P 500',color:C.navy,vals:vals[1]}]});}};
+/* retire by 46 */
+function ret8(){const age=Math.round(num('ag8',18,70,30)),inc=num('in8',1,1e9,100000),sr=num('sr8',1,90,40),sv=num('sv8',0,1e9,50000),rt=num('rt8',0,15,5)/100;
+  const spend=inc*(1-sr/100),target=spend*25,save=inc*sr/100;let b=sv,a=age;while(b<target&&a<age+60){b=b*(1+rt)+save;a++;}
+  const done=b>=target?a:null,H=Math.min(60,Math.max(10,(done?done-age:40)+5)),bal=[sv];let x=sv;for(let i=0;i<H;i++){x=x*(1+rt)+save;bal.push(x);}
+  return{age,inc,sr,spend,target,done,H,bal};}
+function need46(){const age=Math.round(num('ag8',18,70,30)),inc=num('in8',1,1e9,100000),sv=num('sv8',0,1e9,50000),rt=num('rt8',0,15,5)/100,n=46-age;if(n<=0)return null;
+  const ok=s=>{let b=sv;for(let i=0;i<n;i++)b=b*(1+rt)+inc*s;return b>=inc*(1-s)*25;};
+  if(!ok(.999))return null;let lo=0,hi=.999;for(let i=0;i<50;i++){const m=(lo+hi)/2;if(ok(m))hi=m;else lo=m;}return hi*100;}
+specs.c8={ratio:.6,noReal:true,src:'Source: 4% rule (25x spending), constant real return, today\'s dollars. Illustration only.',tags:'#fire #retireearly #4percentrule #financialindependence #personalfinance',
+ title:()=>{const r=ret8();return r.done?`Retire at ${r.done}: the 4% rule math`:'Can you retire early? The 4% rule math';},
+ take:()=>{const r=ret8();return r.done?`Saving ${r.sr}% of ${money(r.inc)} hits the ${money(r.target)} target (25x ${money(r.spend)} spending) at age ${r.done}, in today's dollars.`:`Saving ${r.sr}% of ${money(r.inc)} does not reach ${money(r.target)} within 60 years at these assumptions.`;},
+ draw(ctx,W,H,m){const r=ret8();return drawLines(ctx,W,H,m,{n:r.H+1,yfmt:usd,xl:i=>String(r.age+i),mark:r.done?r.done-r.age:null,series:[{name:'Your savings',color:C.green,vals:r.bal},{name:'4% rule target',color:C.red,vals:r.bal.map(()=>r.target),dash:[6,4]}]});}};
+/* age benchmarks */
+const BM=[[25,0],[30,1],[40,3],[50,6],[60,8],[67,10]];
+function mult(a){if(a>=67)return 10;for(let i=1;i<BM.length;i++)if(a<=BM[i][0]){const[x0,y0]=BM[i-1],[x1,y1]=BM[i];return y0+(y1-y0)*(a-x0)/(x1-x0);}return 10;}
+function age9(){const age=Math.round(num('ag9',22,66,30)),inc=num('in9',1,1e9,80000),sv=num('sv9',0,1e9,40000),sr=num('sr9',0,90,15),rt=num('rt9',0,15,5)/100,X=Math.round(num('x9',25,67,40));
+  const bal=[sv],bm=[mult(age)*inc];let x=sv;for(let a=age+1;a<=67;a++){x=x*(1+rt)+inc*sr/100;bal.push(x);bm.push(mult(a)*inc);}
+  const xi=Math.max(0,Math.min(67-age,X-age));return{age,inc,X,bal,bm,xi,Xe:age+xi};}
+specs.c9={ratio:.6,noReal:true,src:'Source: Fidelity-style salary-multiple guideline (approx.); projection in today\'s dollars. Illustration only.',tags:'#retirement #savingsbyage #401k #personalfinance #moneytips',
+ title:()=>{const r=age9();return `How much should you have saved by ${r.X}?`;},
+ take:()=>{const r=age9();return `Benchmark at ${r.Xe}: ${mult(r.Xe).toFixed(1)}x income = ${money(mult(r.Xe)*r.inc)}. Your projection: ${money(r.bal[r.xi])}.`;},
+ draw(ctx,W,H,m){const r=age9();return drawLines(ctx,W,H,m,{n:Math.max(2,r.bal.length),yfmt:usd,xl:i=>String(r.age+i),mark:r.xi,series:[{name:'Your projection',color:C.green,vals:r.bal.length>1?r.bal:[r.bal[0],r.bal[0]]},{name:'Benchmark',color:C.gold,vals:r.bm.length>1?r.bm:[r.bm[0],r.bm[0]]}]});}};
+
+/* ---------- chart hosting ---------- */
+const charts=[];
+const ttl=spec=>spec.title()+(REAL&&!spec.noReal?' (inflation-adjusted)':'');
+function caption(spec){const h=$('handle').value||'@yourhandle';return `${ttl(spec)}\n\n${spec.take()}\n\n${spec.src}.\nFollow ${h} for more charts like this.\n\nNot financial advice.\n\n${spec.tags} #moneymindset`;}
+function copyText(t,btn){const old=btn.textContent;const ok=()=>{btn.textContent='Copied!';setTimeout(()=>btn.textContent=old,1500);};
+  const fb=()=>{try{const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();const r=document.execCommand('copy');ta.remove();if(r)ok();else prompt('Copy:',t);}catch(e){prompt('Copy:',t);}};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb();}
+function mk(id){
+  const host=$(id),spec=specs[id],cv=document.createElement('canvas'),tip=document.createElement('div'),btn=document.createElement('button'),cb=document.createElement('button');
+  tip.className='tip';btn.className='dl';btn.textContent='Download Instagram post (1080×1350)';cb.className='cp';cb.textContent='Copy caption';
+  host.append(cv,tip,btn,cb);
+  const ctx=cv.getContext('2d');
+  function render(m){const W=cv.clientWidth;if(!W)return null;const H=Math.round(W*spec.ratio),d=window.devicePixelRatio||1;
+    cv.width=W*d;cv.height=H*d;cv.style.height=H+'px';ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,W,H);return spec.draw(ctx,W,H,m);}
+  cv.addEventListener('mousemove',e=>{const r=cv.getBoundingClientRect(),m={x:e.clientX-r.left,y:e.clientY-r.top},res=render(m);
+    if(res&&res.tip){tip.innerHTML=res.tip;tip.style.display='block';const hr=host.getBoundingClientRect();let x=e.clientX-hr.left+14;if(x>hr.width-200)x-=210;tip.style.left=x+'px';tip.style.top=(e.clientY-hr.top+14)+'px';}else tip.style.display='none';});
+  cv.addEventListener('mouseleave',()=>{tip.style.display='none';render(null);});
+  btn.onclick=()=>exportPost(spec);
+  cb.onclick=()=>copyText(caption(spec),cb);
+  charts.push({render:()=>render(null)});
+}
+function redraw(){charts.forEach(c=>c.render());updateStats();updateIdeas();saveHash();}
+function updateStats(){
+  const f=a=>a[a.length-1],st=(l,v,s)=>`<div class="stat"><b>${v}</b><span>${l}${s?' &middot; '+s:''}</span></div>`;
+  [['st3',g3],['st4',g4]].forEach(([id,fn])=>{const g=fn();$(id).innerHTML=st('Lump sum',money(f(g.lump)),pct(Math.pow(f(g.lump)/g.lump[0],1/g.n)-1)+'/yr')+st('DCA',money(f(g.dca)))+st('Missed best '+g.best.length+' yrs',money(f(g.mis)),g.best.length?'best: '+g.best.slice().sort().join(', '):'');});
+  const t=t5();$('st5').innerHTML=st('Married filing jointly','$'+Math.round(t.mfj).toLocaleString())+st('Married filing separately','$'+Math.round(t.mfs).toLocaleString())+st('Extra cost of separate','$'+Math.round(t.mfs-t.mfj).toLocaleString());
+  const g=g6();$('st6').innerHTML=st('Stayed invested',money(f(g.lump)))+st('Missed best '+g.best.length,money(f(g.mis)),g.best.length?g.best.slice().sort().join(', '):'')+st('Dodged worst '+g.worst.length,money(f(g.dodge)),g.worst.length?g.worst.slice().sort().join(', '):'');
+  const b=buff();$('st7').innerHTML=st('Berkshire, $10K from 1965',money(1e4*f(b.b)),pct(Math.pow(f(b.b),1/b.n)-1)+'/yr')+st('S&P 500, $10K from 1965',money(1e4*f(b.s)),pct(Math.pow(f(b.s),1/b.n)-1)+'/yr');
+  const r=ret8(),nd=need46();$('st8').innerHTML=st('Target (25x spending)',money(r.target))+st('Yearly spending',money(r.spend))+st('Retire at age',r.done?String(r.done):'60+ yrs away',r.done?(r.done-r.age)+' years from now':'')+st('Savings rate needed to retire at 46',nd==null?(r.age>=46?'n/a (already 46+)':'not reachable'):nd.toFixed(1)+'%',nd==null?'':'you now save '+r.sr+'%');
+  const a=age9();$('st9').innerHTML=st('Benchmark at '+a.Xe,money(mult(a.Xe)*a.inc),mult(a.Xe).toFixed(1)+'x income')+st('Your projection at '+a.Xe,money(a.bal[a.xi]),a.bal[a.xi]>=mult(a.Xe)*a.inc?'on track':'behind benchmark');
+}
+
+/* ---------- post ideas ---------- */
+function ideas(i){const f=a=>a[a.length-1];
+  if(i===0){let c=0,p=0,w=1;for(let s=Y0;s<=Y1-19;s++){c++;const a=ann(s,20);if(a>0)p++;if(a<w)w=a;}return[`${pct(p/c,0)} of 20-year stretches made money. Worst: ${pct(w)}/yr.`,`$10,000 for 20 years in the worst window grew to ${money(1e4*Math.pow(1+w,20))}.`,`98 years of data and one lesson: stay put.`];}
+  if(i===1){const d=oddsData(),q=decadeData();return[`1 year: ${pct(d.pos[0],0)} win odds. 10 years: ${pct(d.pos[9],0)}.`,`Hold for 20 years and the odds hit ${pct(d.pos[19],0)}.`,`Only ${pct(d.b5[9],0)} of 10-year stretches beat 5% a year (${q.labels.length} decades shown).`];}
+  if(i===2){const g=g3();return[`${money(f(g.lump))} lump sum vs ${money(f(g.dca))} DCA from ${g.ys[0]}.`,`Missing just ${g.best.length} best years cost ${money(f(g.lump)-f(g.mis))}.`,`Lump sum beat DCA by ${money(f(g.lump)-f(g.dca))}. Or did it?`];}
+  if(i===3){const g=g4(),a=num('a4',1,1e9,100000);return[`${money(a)} in 2000 was ${money(f(g.lump))} by 2012.`,`DCA through the lost decade: ${money(f(g.dca))}.`,`13 years, two crashes, one question: lump or DCA?`];}
+  if(i===4){const t=t5();return[`Filing separately on ${money(t.T)} costs ~$${Math.round(t.mfs-t.mfj).toLocaleString()} more.`,`Married? Your filing status could be worth $${Math.round(Math.abs(t.mfs-t.mfj)).toLocaleString()}.`,`A ${Math.round(t.sh*100)}/${100-Math.round(t.sh*100)} income split changes your tax bill.`];}
+  if(i===5){const g=g6();return[`Missing ${g.best.length} best years: ${money(f(g.mis))} vs ${money(f(g.lump))} invested.`,`Dodging the ${g.worst.length} worst years would have made ${money(f(g.dodge))}.`,`Nobody times it. Here is what ${g.best.length} years of luck is worth.`];}
+  if(i===6){const g=buff(),a=1e4*f(g.b),b=1e4*f(g.s);return[`$10K in Berkshire (1965): ${money(a)}. In the S&P: ${money(b)}.`,`Buffett beat the index by ${(a/b).toFixed(1)}x. Can you?`,`Copy Buffett or just buy the index?`];}
+  if(i===7){const r=ret8(),nd=need46();return[r.done?`Save ${r.sr}% and retire at ${r.done}.`:`Saving ${r.sr}% does not get you out in 60 years.`,nd==null?`Retire at 46 is not reachable from here.`:`To retire at 46 you need a ${nd.toFixed(0)}% savings rate.`,`Your number: ${money(r.target)} (25x spending).`];}
+  const r=age9();return[`By ${r.Xe} you should have ${money(mult(r.Xe)*r.inc)}.`,`Your path says ${money(r.bal[r.xi])} at ${r.Xe}: ${r.bal[r.xi]>=mult(r.Xe)*r.inc?'ahead':'behind'}.`,`${mult(r.Xe).toFixed(1)}x your salary by ${r.Xe}: are you there?`];}
+function updateIdeas(){for(let i=0;i<NT;i++){const el=$('ideas'+i);if(el)el.innerHTML='<b>Post ideas</b><ul>'+ideas(i).map(s=>'<li>'+s.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</li>').join('')+'</ul>';}}
+
+/* ---------- Instagram export ---------- */
+function exportPost(spec){
+  const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');
+  x.fillStyle=C.cream;x.fillRect(0,0,1080,1350);x.fillStyle=C.navy;x.fillRect(0,0,1080,16);x.fillStyle=C.gold;x.fillRect(0,16,1080,6);
+  x.textBaseline='alphabetic';x.textAlign='left';x.fillStyle=C.gold;x.font='bold 24px system-ui,sans-serif';x.fillText('MARKET TIME MACHINE',60,84);
+  x.fillStyle=C.navy;x.font='bold 66px Georgia,serif';const hl=wrap(x,ttl(spec),960).slice(0,3);hl.forEach((l,i)=>x.fillText(l,60,162+i*76));
+  x.fillStyle='#fffdf8';x.fillRect(60,330,960,720);x.strokeStyle='#d9d0bd';x.lineWidth=2;x.strokeRect(60,330,960,720);
+  x.save();x.beginPath();x.rect(60,330,960,720);x.clip();x.translate(60,330);x.scale(1.5,1.5);spec.draw(x,640,480,null);x.restore();
+  x.fillStyle=C.gold;x.font='bold 22px system-ui,sans-serif';x.fillText('KEY TAKEAWAY',60,1100);
+  x.fillStyle=C.navy;x.font='bold 36px Georgia,serif';wrap(x,spec.take(),960).slice(0,3).forEach((l,i)=>x.fillText(l,60,1148+i*46));
+  x.fillStyle=C.navy;x.fillRect(0,1262,1080,88);x.textAlign='center';
+  x.fillStyle='#e6c88c';x.font='15px system-ui,sans-serif';let sl=wrap(x,spec.src+'. Not financial advice.',1000);x.fillText(sl[0],540,1284);if(sl[1])x.fillText(sl[1],540,1302);
+  x.fillStyle=C.cream;x.font='bold 34px system-ui,sans-serif';x.fillText($('handle').value||'@yourhandle',540,1338);
+  const name='market-time-machine-'+Date.now()+'.png';
+  try{c.toBlob(async b=>{if(!b)return;
+    try{const d=window.claude&&window.claude.use?await window.claude.use('downloads'):null;if(d){await d.save({filename:name,data:b});return}}catch(e){return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);},'image/png');}catch(e){alert('Export failed: '+e.message);}
+}
+
+/* ---------- shareable URL hash ---------- */
+let curTab=0;
+function saveHash(){try{const p=new URLSearchParams();p.set('tab',curTab);if(REAL)p.set('real','1');document.querySelectorAll('input[type=number]').forEach(i=>p.set(i.id,i.value));history.replaceState(null,'','#'+p.toString());}catch(e){}}
+function loadHash(){let t=null;try{const p=new URLSearchParams(location.hash.slice(1));if(![...p.keys()].length)return null;REAL=p.get('real')==='1';$('real').checked=REAL;
+  p.forEach((v,k)=>{if(k==='tab'){t=parseInt(v);return;}const el=$(k);if(el&&el.type==='number')el.value=v;});}catch(e){}return t;}
+
+/* ---------- init ---------- */
+const tabNames=['Heatmap','Odds of winning','Lump vs DCA','Lost decade','Joint vs separate','Best / worst years','Copy Buffett','Retire by 46','Savings by age'];
+const NT=tabNames.length;
+const nav=$('tabs');
+function show(i){curTab=i;[...nav.children].forEach((b,j)=>b.classList.toggle('on',i===j));for(let j=1;j<=NT;j++)$('t'+j).classList.toggle('on',j===i+1);redraw();try{localStorage.setItem('mtmTab',i)}catch(e){}}
+for(let j=0;j<NT;j++){const d=document.createElement('div');d.className='ideas';d.id='ideas'+j;const s=$('t'+(j+1));s.insertBefore(d,s.children[1]);}
+tabNames.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>show(i);nav.appendChild(b);});
+['c1','c2a','c2b','c3','c4','c5','c6','c7','c8','c9'].forEach(mk);
+document.querySelectorAll('input[type=number]').forEach(i=>i.addEventListener('input',redraw));
+$('real').addEventListener('change',()=>{REAL=$('real').checked;rebuild();redraw();});
+$('share').onclick=()=>{saveHash();copyText(location.href,$('share'));};
+try{const h=localStorage.getItem('mtmHandle');if(h)$('handle').value=h;}catch(e){}
+$('handle').addEventListener('input',()=>{try{localStorage.setItem('mtmHandle',$('handle').value)}catch(e){}});
+/* TODO: connect a real email provider (e.g. Mailchimp, ConvertKit, Beehiiv): POST the address to the provider's form/API endpoint here. Until then emails only live in this browser's localStorage. */
+$('nf').addEventListener('submit',e=>{e.preventDefault();const v=$('em').value.trim();try{const l=JSON.parse(localStorage.getItem('mtmEmails')||'[]');if(!l.includes(v))l.push(v);localStorage.setItem('mtmEmails',JSON.stringify(l));$('nmsg').textContent='Thanks! Saved locally in this browser. (TODO: not yet sent to a real email provider.)';$('em').value='';}catch(err){$('nmsg').textContent='Could not save locally: '+err.message;}});
+window.addEventListener('resize',redraw);
+let t0=loadHash();rebuild();
+if(t0==null){try{t0=parseInt(localStorage.getItem('mtmTab'))||0;}catch(e){t0=0;}}
+show(t0>=0&&t0<NT?t0:0);
+</script></body></html>
