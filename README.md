@@ -24,3 +24,7 @@ open projects/game-of-life/index.html
 ```
 
 Each project folder has its own README with details.
+
+## License
+
+[MIT](LICENSE) © Shubham Shaurya
