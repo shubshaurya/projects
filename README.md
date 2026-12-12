@@ -3,14 +3,16 @@
 A collection of small, self-contained projects in Python and JavaScript. Each one runs with no
 third-party dependencies: Python's standard library or a plain browser.
 
-| Project | Language | What it does |
-|---|---|---|
-| [Stock Tracker](projects/stock-tracker) | Python · Tkinter | Desktop app that looks up live intraday stock prices from the Alpha Vantage API |
-| [Maze Solver](projects/maze-solver) | Python · CLI | Generates random mazes and solves them with BFS or A*, drawn in the terminal |
-| [Game of Life](projects/game-of-life) | JavaScript · Canvas | Interactive Conway's Game of Life with drawing, classic patterns and age-coloured cells |
-| [WatchTogether](projects/watchtogether) | JavaScript | Movie-night picker for couples and groups: swipe, match, vote and spin the wheel |
-| [DesiEats](projects/desieats) | JavaScript | Guide to Indian restaurants in Michigan with separate authenticity and overall ratings |
-| [Market Time Machine](projects/market-time-machine) | JavaScript · Canvas | 98 years of S&P 500 history as interactive charts, exportable as Instagram posts |
+**🌐 See them live: https://shubshaurya.github.io/projects/**
+
+| Project | Language | What it does | Live demo |
+|---|---|---|---|
+| [WatchTogether](projects/watchtogether) | JavaScript | Movie-night picker for couples and groups: swipe, match, vote and spin the wheel | [Try it](https://shubshaurya.github.io/projects/projects/watchtogether/) |
+| [DesiEats](projects/desieats) | JavaScript | Guide to Indian restaurants in Michigan with separate authenticity and overall ratings | [Try it](https://shubshaurya.github.io/projects/projects/desieats/) |
+| [Market Time Machine](projects/market-time-machine) | JavaScript · Canvas | 98 years of S&P 500 history as interactive charts, exportable as Instagram posts | [Try it](https://shubshaurya.github.io/projects/projects/market-time-machine/) |
+| [Game of Life](projects/game-of-life) | JavaScript · Canvas | Interactive Conway's Game of Life with drawing, classic patterns and age-coloured cells | [Try it](https://shubshaurya.github.io/projects/projects/game-of-life/) |
+| [Maze Solver](projects/maze-solver) | Python · CLI | Generates random mazes and solves them with BFS or A*, drawn in the terminal | Runs locally |
+| [Stock Tracker](projects/stock-tracker) | Python · Tkinter | Desktop app that looks up live intraday stock prices from the Alpha Vantage API | Runs locally |
 
 ## Quick start
 

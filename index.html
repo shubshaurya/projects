@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projects · Shubham Shaurya</title>
+<meta name="description" content="Small projects in Python and JavaScript by Shubham Shaurya.">
+<style>
+  :root { --bg: #f7f5f0; --card: #fff; --ink: #1d2330; --muted: #5d6573; --line: #e3ded3; --accent: #2457d6; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+  header { max-width: 1040px; margin: 0 auto; padding: 56px 20px 24px; }
+  h1 { font-size: clamp(30px, 5vw, 44px); margin: 0 0 8px; letter-spacing: -0.5px; }
+  header p { margin: 0; color: var(--muted); max-width: 640px; }
+  main { max-width: 1040px; margin: 0 auto; padding: 8px 20px 48px; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
+  .art { height: 96px; display: flex; align-items: center; padding: 0 20px; font-size: 40px; }
+  .body { padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  h2 { margin: 0; font-size: 19px; }
+  .tags { font-size: 12.5px; color: var(--muted); }
+  .body p { margin: 0; color: var(--muted); font-size: 14.5px; flex: 1; }
+  .links { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  .links a { text-decoration: none; font-weight: 600; font-size: 14px; padding: 8px 14px; border-radius: 8px; }
+  .live { background: var(--accent); color: #fff; }
+  .live:hover { background: #1b46b3; }
+  .code { border: 1px solid var(--line); color: var(--ink); }
+  .code:hover { border-color: var(--muted); }
+  .note { font-size: 13px; color: var(--muted); }
+  footer { text-align: center; color: var(--muted); font-size: 13px; padding: 0 20px 32px; }
+  footer a { color: inherit; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Projects</h1>
+  <p>Small, self-contained apps and tools in Python and JavaScript. The web apps run right in your browser. Click <b>Try it live</b>.</p>
+</header>
+<main>
+  <article class="card">
+    <div class="art" style="background:linear-gradient(120deg,#e50914,#3a0d12)">🍿</div>
+    <div class="body">
+      <h2>WatchTogether</h2>
+      <div class="tags">JavaScript · Web app</div>
+      <p>Movie-night picker for couples and groups. Swipe on 205 films and series, get a match when everyone likes one, then vote or spin the wheel.</p>
+      <div class="links"><a class="live" href="projects/watchtogether/">Try it live</a><a class="code" href="https://github.com/shubshaurya/projects/tree/main/projects/watchtogether">Code</a></div>
+    </div>
+  </article>
+  <article class="card">
+    <div class="art" style="background:linear-gradient(120deg,#8e2a1b,#e8731a)">🍛</div>
+    <div class="body">
+      <h2>DesiEats</h2>
+      <div class="tags">JavaScript · Web app</div>
+      <p>Guide to Indian restaurants in Michigan, with separate authenticity and overall ratings, dish search, a map and festival specials.</p>
+      <div class="links"><a class="live" href="projects/desieats/">Try it live</a><a class="code" href="https://github.com/shubshaurya/projects/tree/main/projects/desieats">Code</a></div>
+    </div>
+  </article>
+  <article class="card">
+    <div class="art" style="background:linear-gradient(120deg,#14213d,#c8963e)">📈</div>
+    <div class="body">
+      <h2>Market Time Machine</h2>
+      <div class="tags">JavaScript · Canvas charts</div>
+      <p>98 years of S&amp;P 500 history as interactive charts: rolling-return heatmap, lump sum vs DCA, Buffett vs the index, retire-early math.</p>
+      <div class="links"><a class="live" href="projects/market-time-machine/">Try it live</a><a class="code" href="https://github.com/shubshaurya/projects/tree/main/projects/market-time-machine">Code</a></div>
+    </div>
+  </article>
+  <article class="card">
+    <div class="art" style="background:linear-gradient(120deg,#0b0d10,#7b3fd1)">🧬</div>
+    <div class="body">
+      <h2>Game of Life</h2>
+      <div class="tags">JavaScript · Canvas</div>
+      <p>Interactive Conway's Game of Life. Draw cells, drop in classic patterns like the glider gun, and watch cells change colour as they age.</p>
+      <div class="links"><a class="live" href="projects/game-of-life/">Try it live</a><a class="code" href="https://github.com/shubshaurya/projects/tree/main/projects/game-of-life">Code</a></div>
+    </div>
+  </article>
+  <article class="card">
+    <div class="art" style="background:linear-gradient(120deg,#2b2f36,#6b7280)">🧩</div>
+    <div class="body">
+      <h2>Maze Solver</h2>
+      <div class="tags">Python · Command line</div>
+      <p>Generates random mazes and solves them with BFS or A*, drawn in the terminal, so you can compare how much each algorithm explores.</p>
+      <div class="note">Runs on your computer with Python.</div>
+      <div class="links"><a class="code" href="https://github.com/shubshaurya/projects/tree/main/projects/maze-solver">Code and instructions</a></div>
+    </div>
+  </article>
+  <article class="card">
+    <div class="art" style="background:linear-gradient(120deg,#0f5132,#2e8b57)">💹</div>
+    <div class="body">
+      <h2>Stock Tracker</h2>
+      <div class="tags">Python · Desktop app</div>
+      <p>Tkinter app that looks up live intraday stock prices from the Alpha Vantage API and keeps a watch list.</p>
+      <div class="note">Runs on your computer with Python and a free API key.</div>
+      <div class="links"><a class="code" href="https://github.com/shubshaurya/projects/tree/main/projects/stock-tracker">Code and instructions</a></div>
+    </div>
+  </article>
+</main>
+<footer>© 2026 Shubham Shaurya · MIT License · <a href="https://github.com/shubshaurya/projects">View on GitHub</a></footer>
+</body>
+</html>
